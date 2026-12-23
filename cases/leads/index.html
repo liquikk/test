@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заявки без потерь: кейс</title><meta name="description" content="Форма на сайте и бот в Telegram ведут в одну очередь. Заявка сначала сохраняется, а потом уходит в CRM и менеджеру, поэтому сбой любого сервиса её не теряет.">
+<meta property="og:type" content="website"><meta property="og:title" content="Заявки без потерь: кейс"><meta property="og:description" content="Форма на сайте и бот в Telegram ведут в одну очередь. Заявка сначала сохраняется, а потом уходит в CRM и менеджеру, поэтому сбой любого сервиса её не теряет."><meta property="og:url" content="https://liquikk.github.io/test/cases/leads/"><meta property="og:image" content="https://liquikk.github.io/test/cases/leads/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>Заявки без потерь</h1><p class="lead">Форма на сайте и бот в Telegram ведут в одну очередь. Заявка сначала сохраняется, а потом уходит в CRM и менеджеру, поэтому сбой любого сервиса её не теряет.</p><div class="acts"><a class="btn" href="demo/">Открыть живое демо</a><a class="btn alt" href="#video">Смотреть запись</a></div></div><dl class="facts"><div><dt>18 из 18</dt><dd>сквозных проверок пройдено, в том числе обрыв связи, дубль и перезапуск сервера</dd></div><div><dt>0</dt><dd>внешних библиотек: только Node.js</dd></div><div><dt>30 мин</dt><dd>через столько менеджер получит одно напоминание</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Магазин «Лумека» получает заявки с сайта и из Telegram. С сайта они падают на почту, из бота в личные сообщения. Часть теряется, часть обрабатывают дважды, а когда CRM недоступна, о заявке не узнаёт никто.</p>
+</section>
+<section class="step"><h2>Решение</h2>
+<p>Один поток с общим правилом: сначала сохранить, потом рассылать. Всё, что уходит наружу, стоит в очереди и повторяется, пока не дойдёт.</p>
+<div class="frame"><svg viewBox="0 0 1000 330" role="img" aria-label="Схема: форма и бот ведут в приём заявок, он сохраняет их в файл, очередь доставляет в CRM и менеджеру, при пяти отказах зовёт человека" font-family="Golos Text,sans-serif" font-size="19" fill="#0f2f36">
+<g fill="none" stroke="#1857c4" stroke-width="8"><path d="M190 75H300V155H340M190 235H300V155H340M560 155H620M800 155H830V75H850M800 155H830V235H850"/></g><path d="M710 195V285H640" fill="none" stroke="#cc3527" stroke-width="8" stroke-dasharray="12 9"/>
+<g fill="#f6faf8" stroke="#0f2f36" stroke-width="3"><rect x="20" y="40" width="172" height="70" rx="6"/><rect x="20" y="200" width="172" height="70" rx="6"/><rect x="338" y="100" width="224" height="110" rx="6"/><rect x="618" y="115" width="184" height="80" rx="6"/><rect x="848" y="40" width="140" height="70" rx="6"/><rect x="848" y="200" width="140" height="70" rx="6"/><rect x="398" y="252" width="244" height="62" rx="6" stroke="#cc3527"/></g>
+<g text-anchor="middle"><text x="106" y="82">Форма на сайте</text><text x="106" y="242">Бот в Telegram</text><text x="450" y="146" font-weight="700">Приём</text><text x="450" y="172" font-size="16">проверка, поиск дублей,</text><text x="450" y="193" font-size="16">запись в хранилище</text><text x="710" y="150" font-weight="700">Очередь</text><text x="710" y="175" font-size="16">5, 30, 120, 600 с</text><text x="918" y="82">CRM</text><text x="918" y="242">Менеджер</text><text x="520" y="278" font-size="16">После пяти отказов</text><text x="520" y="299" font-size="16">просим занести вручную</text></g></svg></div>
+<h3>Правила, которые решают судьбу заявки</h3>
+<div class="tw"><table><thead><tr><th>Что случилось</th><th>Что делает система</th></tr></thead><tbody>
+<tr><td>Кнопку нажали трижды</td><td>У формы одноразовый ключ, второе и третье нажатие вернут ту же заявку</td></tr>
+<tr><td>Клиент написал снова с того же номера за сутки</td><td>Заявка дополняется, менеджер видит «клиент написал ещё раз»</td></tr>
+<tr><td>CRM создала сделку, но ответ потерялся</td><td>Перед повтором ищем сделку по своему номеру, поэтому второй не будет</td></tr>
+<tr><td>Telegram просит подождать</td><td>Ждём столько, сколько он назвал</td></tr>
+<tr><td>Сервер перезапустили</td><td>Очередь лежит на диске и продолжается с того же места</td></tr>
+<tr><td>В имени формула или разметка</td><td>В таблице это останется текстом, в сообщении не сломает вёрстку</td></tr></tbody></table></div>
+</section>
+<section class="step" id="video"><h2>Как это выглядит</h2>
+<figure><video controls preload="none" poster="cover.jpg" src="demo.mp4"></video><figcaption>Меньше минуты: дубль, отключённая CRM, заявка через бота и напоминание. Это запись <a href="demo/">живого демо</a>, его можно пройти самим.</figcaption></figure>
+</section>
+<section class="step"><h2>Процесс</h2>
+<p>Код написан с Claude Code по заранее составленному списку сбоев. Порядок был такой: сначала перечень того, что может сломаться, потом проверки на каждый пункт, потом правки.</p>
+<ul>
+<li><b>Логика отдельно от сервисов.</b> Одно и то же ядро работает на сервере и в браузерном демо. Поэтому демо показывает настоящее поведение, а не мультик.</li>
+<li><b>Учебные Telegram и Битрикс24.</b> Для проверок написаны эмуляторы, которые отвечают как настоящие сервисы и ломаются по команде: обрыв, «слишком много запросов», потерянный ответ.</li>
+<li><b>Что нашли проверки.</b> Первый прогон дал 16 из 18, и оба раза ошибались сами проверки. Например, одна проматывала 33 минуты и удивлялась второму сообщению менеджеру, а это законно пришло напоминание. Проверки поправлены, логику трогать не пришлось.</li>
+</ul>
+</section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p>18 из 18 проверок проходят. Проверки идут через настоящий HTTP-сервер, наружу подключены эмуляторы.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th><th class="n">Время</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> С живым порталом Битрикс24 и боевым ботом поток не соединён: для этого нужны ключи магазина. Адаптеры написаны по документации и проверены на эмуляторах, перед запуском их надо прогнать на реальном портале.</p></div>
+<h3>Файлы</h3>
+<ul class="files"><li><a href="core/lead-core.mjs">lead-core.mjs</a><span>Приём, поиск дублей, очередь, напоминания</span></li><li><a href="core/bot-dialog.mjs">bot-dialog.mjs</a><span>Диалог бота как чистая функция</span></li><li><a href="server/adapters.mjs">adapters.mjs</a><span>Telegram, Битрикс24, Google Таблица</span></li><li><a href="server/google-apps-script.gs">google-apps-script.gs</a><span>Google Таблица вместо CRM</span></li><li><a href="tests/leads.test.mjs">leads.test.mjs</a><span>Все 18 проверок</span></li><li><a href="README.md">README.md</a><span>Как запустить у себя</span></li></ul>
+</section></div>
+<script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${r.ms} мс</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заявки без потерь: живое демо</title><meta name="description" content="Оставьте заявку через форму или бота, отключите CRM и посмотрите, что будет.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<header class="head">
+  <a href="../">К описанию кейса</a>
+  <h1>Оставьте заявку и попробуйте её потерять</h1>
+  <p>Всё работает прямо в этой вкладке: тот же код, что на сервере, но вместо Telegram и CRM учебные. Данные остаются в вашем браузере, вводить настоящий номер не нужно.</p>
+</header>
+<main class="desk">
+  <section class="col in" aria-label="Откуда приходит заявка">
+    <div class="tabs" role="tablist"><button role="tab" id="t-site" aria-controls="p-site" aria-selected="true">Форма на сайте</button><button role="tab" id="t-bot" aria-controls="p-bot" aria-selected="false" tabindex="-1">Бот в Telegram</button></div>
+    <form id="p-site" role="tabpanel" aria-labelledby="t-site" class="paper" novalidate>
+      <label>Имя<input name="name" autocomplete="off" value="Анна"></label><p class="err" data-e="name"></p>
+      <label>Телефон<input name="phone" type="tel" autocomplete="off" value="8 916 123-45-67"></label><p class="err" data-e="phone"></p>
+      <label>Комментарий<input name="comment" autocomplete="off" placeholder="Можно не заполнять"></label>
+      <label class="trap" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" name="consent" checked><span>Согласен на обработку данных</span></label><p class="err" data-e="consent"></p>
+      <button class="go">Оставить заявку</button>
+      <p class="say" id="say" role="status"></p>
+    </form>
+    <div id="p-bot" role="tabpanel" aria-labelledby="t-bot" class="phone" hidden>
+      <div class="chat" id="bot" aria-live="polite"></div><div class="keys" id="keys"></div>
+      <form id="botform"><input aria-label="Сообщение боту" placeholder="Сообщение" autocomplete="off"><button>Отправить</button></form>
+    </div>
+  </section>
+
+  <section class="col mid" aria-label="Состояние системы">
+    <svg class="pipes" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true"><path class="p in" d="M0 90H50V200"/><path class="p a" d="M50 200V90H100"/><path class="p b" d="M50 200V320H100"/></svg>
+    <div class="store"><b id="cnt">0</b><span id="cntl">заявок сохранено</span></div>
+    <div class="sw">
+      <label><input type="checkbox" id="crm" checked><span class="lamp"></span><span>CRM на связи</span></label>
+      <label><input type="checkbox" id="tg" checked><span class="lamp"></span><span>Telegram на связи</span></label>
+    </div>
+    <div class="clock"><span>Прошло времени: <b id="time">0 мин</b></span><button id="p1">+1 минута</button><button id="p30">+30 минут</button></div>
+    <p class="queue" id="queue" role="status"></p>
+  </section>
+
+  <section class="col out" aria-label="Что видит магазин">
+    <div class="paper crm"><h2>CRM</h2><div class="tw"><table><thead><tr><th>№</th><th>Клиент</th><th>Откуда</th><th>Статус</th></tr></thead><tbody id="rows"></tbody></table></div><p class="empty" id="empty">Пока пусто. Отправьте заявку слева.</p></div>
+    <div class="phone mgr"><h2>Чат менеджера</h2><div class="chat" id="mgr" aria-live="polite"></div></div>
+  </section>
+</main>
+<section class="try"><h2>Что проверить</h2>
+  <ol id="quests"><li data-q="created">Отправьте заявку. Она появится в CRM и в чате.</li><li data-q="merged">Отправьте ещё одну с тем же номером. Дубля не будет.</li><li data-q="survive">Выключите CRM, отправьте заявку с другим номером, включите CRM и прибавьте минуту.</li><li data-q="remind">Не берите заявку в работу и прибавьте 30 минут.</li><li data-q="bot">Пройдите тот же путь через бота.</li></ol>
+  <div><h3>Журнал</h3><ol class="log" id="log"></ol><button id="reset">Очистить демо</button></div>
+</section>
+<script type="module" src="demo.mjs"></script>
+</body></html>
