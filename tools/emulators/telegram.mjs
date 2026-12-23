@@ -37,7 +37,9 @@ export function telegramEmulator({ token = '100:TEST' } = {}) {
         st.messages.push(msg); return out(200, { ok: true, result: msg });
       }
       if (method === 'editMessageReplyMarkup' || method === 'editMessageText') {
-        const x = st.messages.find(q => q.message_id === Number(p.message_id)); if (x) { if (p.text) x.text = p.text; x.reply_markup = p.reply_markup; }
+        const x = st.messages.find(q => q.message_id === Number(p.message_id)), rm = typeof p.reply_markup === 'string' ? JSON.parse(p.reply_markup) : p.reply_markup;
+        if (x && (p.text ?? x.text) === x.text && JSON.stringify(rm ?? null) === JSON.stringify(x.reply_markup ?? null)) return out(400, { ok: false, error_code: 400, description: 'Bad Request: message is not modified: specified new message content and reply markup are exactly the same as a current content and reply markup of the message' });
+        if (x) { if (p.text) x.text = p.text; x.reply_markup = rm; }
         return out(200, { ok: true, result: x ?? true });
       }
       if (method === 'getUpdates') {

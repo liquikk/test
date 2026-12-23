@@ -53,15 +53,20 @@ function calc({ day, sales, stock, problems }) {
 /** Что видит модель: готовые факты без необходимости считать */
 function promptFor(c) {
   return [
-    { role: 'system', content: 'Ты помощник владельца небольшого магазина. По готовым цифрам напиши вывод на русском: два коротких предложения, до 45 слов. Цифры за вчерашний день. Первое предложение: что главное произошло вчера. Второе: какие товары заказать сегодня, назови их. Не считай сам и не добавляй чисел, которых нет в данных. Без приветствий, списков и разметки.' },
-    { role: 'user', content: JSON.stringify({ 'день': dayName(c.day), 'продажи_руб': c.total, 'обычно_в_этот_день_недели_руб': c.usual, 'разница_процентов': c.change, 'по_точкам': c.shops.map(s => ({ 'точка': s.shop, 'руб': s.sum, 'разница_процентов': s.change })), 'лучшие_товары': c.top.map(t => t.name), 'заканчиваются': c.low.map(l => ({ 'товар': l.name, 'осталось_штук': l.left, 'хватит_на_дней': l.days })), 'не_прислали_данные': c.silent }) }
+    { role: 'system', content: 'Ты помощник владельца небольшого магазина. По готовым цифрам напиши вывод на русском: два коротких предложения, до 45 слов. Цифры за вчерашний день. Первое предложение: что главное произошло вчера. Второе: что заказать сегодня, только из списка «заказать_сегодня», названия точно как в списке. Не считай сам и не добавляй чисел, которых нет в данных. Без приветствий, списков и разметки.' },
+    { role: 'user', content: JSON.stringify({ 'день': dayName(c.day), 'продажи_руб': c.total, 'обычно_в_этот_день_недели_руб': c.usual, 'разница_процентов': c.change, 'по_точкам': c.shops.map(s => ({ 'точка': s.shop, 'руб': s.sum, 'разница_процентов': s.change })), 'лучшие_товары': c.top.map(t => t.name), 'заказать_сегодня': c.low.map(l => ({ 'товар': l.name, 'осталось_штук': l.left, 'хватит_на_дней': l.days })), 'не_прислали_данные': c.silent }) }
   ];
 }
 function plainConclusion(c) {
   const a = c.silent.length ? `Нет данных: ${c.silent.join(', ')}, итог неполный.` : c.change === null ? 'Сравнить не с чем: мало истории.' : c.drop ? `Продажи заметно ниже обычного, на ${Math.abs(c.change)}%.` : Math.abs(c.change) <= 10 ? 'День прошёл как обычно.' : `День ${c.change > 0 ? 'лучше' : 'слабее'} обычного на ${Math.abs(c.change)}%.`;
   return a + (c.low.length ? ` Закажите в первую очередь: ${c.low[0].name}.` : ' Срочных дел по остаткам нет.');
 }
-/** Вывод модели принимается, только если каждое число в нём есть в расчёте */
+// Товар узнаём по названию в кавычках и цвету: модель склоняет слова, но кавычки и цвет не меняет
+const mentions = (text, name) => {
+  const t = text.toLowerCase(), q = (name.match(/«(.+?)»/) || [])[1], color = (name.match(/цвет (\S+)/) || [])[1];
+  return t.includes((q || name).toLowerCase()) && (!color || new RegExp(`цвет[а-я]*\\s+${color}`, 'i').test(t));
+};
+/** Вывод модели принимается, если каждое число в нём есть в расчёте, а к заказу советуют только то, что кончается */
 function acceptConclusion(text, c) {
   const t = String(text ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/[*_#`]/g, '').trim();
   if (t.length < 20) return { text: plainConclusion(c), by: 'шаблон', why: 'модель не ответила' };
@@ -71,6 +76,11 @@ function acceptConclusion(text, c) {
   for (const n of [...c.low, ...c.top].flatMap(x => x.name.match(/\d+/g) || [])) known.add(n);
   const alien = (t.replace(/(\d)[\s\u00a0](?=\d{3}\b)/g, '$1').match(/\d+(?:[.,]\d+)?/g) || []).filter(n => !known.has(n.replace(/[.,]0+$/, '')));
   if (alien.length) return { text: plainConclusion(c), by: 'шаблон', why: `в ответе модели числа не из расчёта: ${alien.join(', ')}` };
+  const order = t.split(/(?<=[.!?])\s+/).filter(x => /заказ|закаж|пополн/i.test(x)).join(' ');
+  if (order) {
+    const extra = c.top.filter(x => !c.low.some(l => l.name === x.name) && mentions(order, x.name));
+    if (extra.length) return { text: plainConclusion(c), by: 'шаблон', why: `советует заказать то, чего хватает: ${extra[0].name}` };
+  }
   return { text: t, by: 'модель', why: '' };
 }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

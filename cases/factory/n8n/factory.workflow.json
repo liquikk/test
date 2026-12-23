@@ -1,0 +1,1282 @@
+{
+  "name": "Лумека: контент-завод",
+  "nodes": [
+    {
+      "id": "f1",
+      "name": "Каждое утро в 10:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f2",
+      "name": "Запуск по ссылке",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        280
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lumeka-factory",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "lumeka-factory"
+    },
+    {
+      "id": "f3",
+      "name": "Кнопка в Telegram",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        460
+      ],
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "webhookId": "lumeka-factory-buttons",
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "f4",
+      "name": "Настройки",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        280
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({\n  planUrl: \"https://ВАШ_САЙТ/plan.csv\",\n  productsUrl: \"https://ВАШ_САЙТ/products.json\",\n  llmUrl: \"https://АДРЕС_МОДЕЛИ/v1/chat/completions\",\n  llmModel: \"ИМЯ_МОДЕЛИ\",\n  editorChat: \"ID_ЧАТА_РЕДАКТОРА\",\n  channel: \"@ВАШ_КАНАЛ\",\n  vkUrl: \"https://api.vk.com/method/wall.post\",\n  vkOwner: \"-ID_СООБЩЕСТВА\",\n  day: $json.body?.day || $now.setZone(\"Europe/Moscow\").toFormat(\"yyyy-MM-dd\"),\n  press: $json.callback_query?.data || \"\",\n  pressId: $json.callback_query?.id || \"\",\n  messageId: $json.callback_query?.message?.message_id || 0\n}) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f5",
+      "name": "Нажали кнопку?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cj70n2f",
+              "leftValue": "={{ !!$json.press }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f6",
+      "name": "План",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        120
+      ],
+      "parameters": {
+        "url": "={{ $('Настройки').first().json.planUrl }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "csv"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "f7",
+      "name": "Товары",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        120
+      ],
+      "parameters": {
+        "url": "={{ $('Настройки').first().json.productsUrl }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "f8",
+      "name": "Что делать",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\nconst products = $input.first().json, job = nextJob(parsePlan($('План').first().json.csv), posts, $('Настройки').first().json.day);\nif (job.kind !== 'write') return [{ json: { ...job, post: job.post ?? null } }];\nconst product = products[job.task.sku]; if (!product) return [{ json: { kind: 'broken', why: 'В плане товар ' + job.task.sku + ', которого нет в списке' } }];\nreturn [{ json: { kind: 'write', task: job.task, product, tries: 0, version: 1, messages: promptAuthor(job.task, product) } }];"
+      }
+    },
+    {
+      "id": "f9",
+      "name": "Линия",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1260,
+        120
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cv849lm",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "write",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "write"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cs00553",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "show",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "show"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "c9zc1q3",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "publish",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "publish"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cewnmmo",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "broken",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "broken"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f10",
+      "name": "Автор",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Настройки').first().json.llmUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Настройки').first().json.llmModel, messages: $json.messages, temperature: 0.7, max_tokens: 700 }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LLM",
+          "name": "Ключ языковой модели"
+        }
+      }
+    },
+    {
+      "id": "f11",
+      "name": "Редактор",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        40
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\n// Задание лежит в том узле, откуда пришли к автору в последний раз\nconst from = n => { try { return $(n).isExecuted ? $(n).last().json : null; } catch { return null; } };\nconst again = from('Редактор'), job = again && again.back ? again : (from('Решение')?.act === 'rewrite' ? from('Решение') : from('Что делать'));\nconst task = job.task, product = job.product, r = review($json.choices?.[0]?.message?.content, task, product, Object.values(posts).filter(p => p.status === 'вышел')), tries = job.tries + 1, back = !r.ok && tries < LIMIT;\nif (back) return [{ json: { back, task, product, tries, version: job.version, notes: r.notes, messages: promptAuthor(task, product, r.notes, r.text) } }];\nconst post = posts[task.id] = { ...task, product, text: r.text, notes: r.notes, tries, version: job.version, status: 'написан' }; return [{ json: { back, post } }];"
+      }
+    },
+    {
+      "id": "f12",
+      "name": "Вернуть автору?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1940,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cxl0z7y",
+              "leftValue": "={{ $json.back }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f13",
+      "name": "Показать человеку",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\nconst p = $json.post; return [{ json: { id: p.id, version: p.version, html: draftMessage(p) } }];"
+      }
+    },
+    {
+      "id": "f14",
+      "name": "Черновик с кнопками",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2360,
+        120
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.editorChat }}",
+        "text": "={{ $json.html }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Опубликовать",
+                    "additionalFields": {
+                      "callback_data": "=ok:{{ $json.id }}:{{ $json.version }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Переписать",
+                    "additionalFields": {
+                      "callback_data": "=re:{{ $json.id }}:{{ $json.version }}"
+                    }
+                  },
+                  {
+                    "text": "Отклонить",
+                    "additionalFields": {
+                      "callback_data": "=no:{{ $json.id }}:{{ $json.version }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "f15",
+      "name": "Ждёт решения",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\nconst s = $('Показать человеку').last().json, p = posts[s.id]; p.status = 'ждёт решения'; p.messageId = $json.result?.message_id; return [{ json: { id: p.id, status: p.status, tries: p.tries, notes: p.notes } }];"
+      }
+    },
+    {
+      "id": "f16",
+      "name": "Решение",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        520
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\nconst s = $('Настройки').first().json, d = decide(JSON.parse(JSON.stringify(posts)), s.press), p = d.post; // состояние меняем позже, когда Telegram подтвердит, что нажатие первое\nreturn [{ json: { ...d, html: p ? draftMessage(p) + '\\n\\n<b>Решение принято</b>' : '', ...(d.act === 'rewrite' ? { task: { id: p.id, date: p.date, channel: p.channel, sku: p.sku, topic: p.topic }, product: p.product, tries: 0, version: p.version + 1, messages: promptAuthor(p, p.product, ['Человек просит другой вариант: другое начало и другой порядок мыслей'], p.text) } : {}) } }];"
+      }
+    },
+    {
+      "id": "f17",
+      "name": "Есть что решать?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cx0k8ua",
+              "leftValue": "={{ $json.answer === \"Публикую\" || $json.answer.startsWith(\"Отдал\") || $json.answer.startsWith(\"Отклонён\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f18",
+      "name": "Закрыть кнопки",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1060,
+        440
+      ],
+      "parameters": {
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Настройки').first().json.editorChat }}",
+        "messageId": "={{ $('Настройки').first().json.messageId }}",
+        "text": "={{ $json.html }}",
+        "replyMarkup": "none",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "f19",
+      "name": "Записать решение",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        440
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\nconst j = $('Решение').first().json; posts[j.post.id] = j.post; return [{ json: j }];"
+      }
+    },
+    {
+      "id": "f20",
+      "name": "Ответить на кнопку",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1260,
+        640
+      ],
+      "parameters": {
+        "resource": "callback",
+        "operation": "answerQuery",
+        "queryId": "={{ $('Настройки').first().json.pressId }}",
+        "additionalFields": {
+          "text": "={{ $('Решение').first().json.answer }}"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f21",
+      "name": "Что решили",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1460,
+        440
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "c05jqwx",
+                    "leftValue": "={{ $json.act }}",
+                    "rightValue": "rewrite",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "rewrite"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cujxh8k",
+                    "leftValue": "={{ $json.act }}",
+                    "rightValue": "publish",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "publish"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f22",
+      "name": "Канал",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1740,
+        440
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cepwmpt",
+                    "leftValue": "={{ $json.post.channel }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "c8feelh",
+                    "leftValue": "={{ $json.post.channel }}",
+                    "rightValue": "vk",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "vk"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f23",
+      "name": "Пост в Телеграм",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1960,
+        360
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.channel }}",
+        "text": "={{ $json.post.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f24",
+      "name": "Пост во ВКонтакте",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1960,
+        540
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Настройки').first().json.vkUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "owner_id",
+              "value": "={{ $('Настройки').first().json.vkOwner }}"
+            },
+            {
+              "name": "from_group",
+              "value": "1"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.post.text }}"
+            },
+            {
+              "name": "guid",
+              "value": "={{ $json.post.id }}-{{ $json.post.version }}"
+            },
+            {
+              "name": "v",
+              "value": "5.199"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "VK",
+          "name": "ВКонтакте: ключ сообщества"
+        }
+      }
+    },
+    {
+      "id": "f25",
+      "name": "Вышел?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2180,
+        440
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Контент-завод: план, задание автору, проверка редактора, решения человека. Один код для n8n, проверок и демо.\nconst CHANNELS = { telegram: { name: 'Телеграм', min: 220, max: 700, tags: [0, 0] }, vk: { name: 'ВКонтакте', min: 260, max: 900, tags: [1, 3] } }, LIMIT = 3;\nconst parsePlan = t => { const [h, ...r] = t.replace(/^\\ufeff/, '').trim().split(/\\r?\\n/).map(l => l.split(';').map(c => c.trim())); return r.filter(x => x.length === h.length && x[0]).map(x => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };\n/** Что делать сейчас. Сначала утверждённое, которое не вышло, потом написанное, которое человек не увидел, потом новая тема */\nfunction nextJob(plan, posts, day) {\n  const stuck = Object.values(posts).find(p => p.status === 'утверждён'); if (stuck) return { kind: 'publish', post: stuck };\n  const unseen = Object.values(posts).find(p => p.status === 'написан'); if (unseen) return { kind: 'show', post: unseen };\n  const t = plan.find(p => p['дата'] <= day && !posts[p.id]); return t ? { kind: 'write', task: { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] } } : { kind: 'none' };\n}\nfunction promptAuthor(task, product, notes = [], prev = '') {\n  const c = CHANNELS[task.channel]; const m = [{ role: 'system', content: `Ты пишешь посты для магазина «Лумека»: ночники и вещи для спокойного дома. Голос: говорит взрослый человек, спокойно и с лёгкой улыбкой. Конкретные бытовые детали вместо похвалы.\nПравила:\n1. Длина от ${c.min + 40} до ${c.max - 150} знаков, два или три коротких абзаца.\n2. Факты и числа только из списка. Ничего не добавляй: ни скидок, ни отзывов, ни пользы для здоровья.\n3. Не пиши «лучший», «уникальный», «идеальный», «самый». Не больше одного восклицательного знака. Без эмодзи.\n4. Название товара и цену назови один раз. Последняя строка: ссылка ${product.link}.\n5. ${c.tags[1] ? 'После ссылки добавь один-три хештега.' : 'Без хештегов.'}\nВерни только текст поста.` }, { role: 'user', content: `Тема: ${task.topic}\\nТовар: ${product.name}, ${product.price} ₽\\nФакты:\\n${product.facts.map(f => '- ' + f).join('\\n')}` }];\n  if (prev) m.push({ role: 'assistant', content: prev }, { role: 'user', content: `Редактор вернул текст. Исправь и пришли пост целиком:\\n${notes.map(n => '- ' + n).join('\\n')}` }); return m;\n}\nconst clean = t => String(t ?? '').replace(/<think>[\\s\\S]*?(<\\/think>|$)/g, '').replace(/[*_`]/g, '').replace(/^#+ /gm, '').trim(), low = s => s.toLowerCase().replace(/ё/g, 'е');\nconst BAN = [[/(?<![а-я])(лучш(ий|ая|ее|ие|его|ей|их)|самы[йехм]|самая|самое|уникальн|идеальн|номер один|№\\s?1|единственн(ый|ая|ое))/i, 'превосходная степень, по закону о рекламе её нужно доказывать'], [/(лечит|излечи|от бессонниц|полезн[а-я]* для (сна|здоровь|зрени)|улучшает сон|безопас(ен|на|но) для|врач|педиатр)/i, 'обещание пользы для здоровья'], [/(гарантируем|гарантированно|навсегда|на 100\\s?%)/i, 'обещание, которое нельзя сдержать'], [/(скидк|акци[яи]|промокод|бесплатн|успей|только сегодня|количество ограничен)/i, 'акция, которой нет в данных'], [/(отзыв|покупател[а-я]+ (говор|пиш|счита)|нам пишут)/i, 'отзыв, которого никто не писал'], [/(инновацион|премиальн|высококачествен|широкий ассортимент|окунитесь|волшебн[а-я]+ атмосфер)/i, 'штамп']];\n/** Редактор. Проверяет код, поэтому замечания всегда одинаковые и их можно показать автору */\nfunction review(raw, task, product, published = []) {\n  const t = clean(raw), c = CHANNELS[task.channel], n = [], add = x => n.push(x); if (!t) return { ok: false, text: '', notes: ['Пустой ответ'] };\n  if (t.length < c.min) add(`Коротко: ${t.length} знаков, нужно от ${c.min}`); if (t.length > c.max) add(`Длинно: ${t.length} знаков, нужно до ${c.max}`);\n  for (const [re, why] of BAN) { const m = t.match(re); if (m) add(`«${m[0]}»: ${why}`); }\n  const src = low([product.name, product.price, ...product.facts, task.topic].join(' ')).replace(/(\\d)[\\s\\u00a0](?=\\d{3})/g, '$1'), alien = [...new Set(low(t).replace(product.link, '').replace(/(\\d)[\\s\\u00a0](?=\\d{3}(?!\\d))/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) ?? [])].filter(x => !new RegExp(`(?<![\\\\d.,])${x.replace('.', '[.,]')}(?![\\\\d])`).test(src)); if (alien.length) add(`Чисел нет в фактах: ${alien.join(', ')}`);\n  const key = (product.name.match(/«(.+)»/) ?? [])[1] ?? product.name; if (!low(t).includes(low(key))) add(`Не названо: ${product.name}`); if (!t.includes(product.link)) add(`Нет ссылки ${product.link}`);\n  if ((t.match(/!/g) ?? []).length > 1) add('Восклицательных знаков больше одного'); if (/\\p{Extended_Pictographic}/u.test(t)) add('Эмодзи не используем');\n  const tags = (t.match(/#[\\p{L}\\d_]+/gu) ?? []).length; if (tags < c.tags[0] || tags > c.tags[1]) add(c.tags[1] ? `Хештегов ${tags}, нужно от ${c.tags[0]} до ${c.tags[1]}` : 'Хештеги в этом канале не ставим');\n  const set = s => new Set(low(s).match(/[а-я]{4,}/g) ?? []), a = set(t); for (const p of published) { const b = set(p.text), same = [...a].filter(w => b.has(w)).length / Math.max(1, Math.min(a.size, b.size)); if (same > 0.6) add(`Почти повторяет пост ${p.id}`); }\n  return { ok: !n.length, text: t, notes: n };\n}\n/** Нажатие кнопки. Второе нажатие ничего не меняет */\nfunction decide(posts, data) {\n  const [act, id, ver] = String(data).split(':'), p = posts[id]; if (!p) return { act: 'none', answer: 'Такого черновика нет' }; if (p.status !== 'ждёт решения') return { act: 'none', answer: `Уже решено: ${p.status}`, post: p }; if (String(p.version) !== ver) return { act: 'none', answer: 'Это старая версия, решите по новой', post: p };\n  if (act === 'ok') { p.status = 'утверждён'; return { act: 'publish', answer: 'Публикую', post: p }; } if (act === 'no') { p.status = 'отклонён'; return { act: 'none', answer: 'Отклонён, в план не вернётся', post: p }; } if (act === 're') { p.status = 'на переделке'; return { act: 'rewrite', answer: 'Отдал автору', post: p }; } return { act: 'none', answer: 'Неизвестная кнопка' };\n}\nconst buttons = p => ({ inline_keyboard: [[{ text: 'Опубликовать', callback_data: `ok:${p.id}:${p.version}` }], [{ text: 'Переписать', callback_data: `re:${p.id}:${p.version}` }, { text: 'Отклонить', callback_data: `no:${p.id}:${p.version}` }]] });\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst draftMessage = p => `<b>${p.id}, ${CHANNELS[p.channel].name}</b>\\n${esc(p.topic)}\\n\\n${esc(p.text)}\\n\\n${p.notes.length ? `<b>Редактор против:</b>\\n${p.notes.map(n => '• ' + esc(n)).join('\\n')}` : `Редактор: замечаний нет${p.tries > 1 ? `, попыток ${p.tries}` : ''}`}`;\n\n// ---------- этот узел ----------\nconst posts = ($getWorkflowStaticData('global').posts ??= {});\nconst p = posts[($('Канал').first(0) ?? $('Канал').first(1)).json.post.id], r = $input.first().json; // ВКонтакте отвечает кодом 200 даже на ошибку, поэтому смотрим внутрь\nconst ok = !!(r.result?.message_id || r.response?.post_id), why = r.error?.error_msg ?? r.error?.message ?? r.error?.description ?? (typeof r.error === 'string' ? r.error : 'канал ответил непонятно');\np.status = ok ? 'вышел' : 'утверждён'; p.fails = (p.fails ?? 0) + (ok ? 0 : 1); return [{ json: { id: p.id, status: p.status, html: ok ? '<b>' + p.id + ' вышел</b>\\n' + esc(p.topic) : '<b>' + p.id + ' не вышел</b>\\nПричина: ' + esc(why) + '\\nТекст сохранён, повторю при следующем запуске.' } }];"
+      }
+    },
+    {
+      "id": "f26",
+      "name": "Сообщить редактору",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2380,
+        440
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.editorChat }}",
+        "text": "={{ $json.html }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "f27",
+      "name": "Что сломалось",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        760
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const j = $input.first().json, ran = n => { try { return $(n).isExecuted; } catch { return false; } };\nconst step = j.why ? 'План' : ran('Автор') || ran('Линия') ? 'Автор' : ran('Товары') ? 'Товары' : 'План', why = j.why ?? j.error?.message ?? j.error?.description ?? String(j.error ?? 'неизвестно');\nreturn [{ json: { html: '<b>Контент-завод остановился</b>\\nШаг: ' + step + '\\nПричина: ' + String(why).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '\\nТема осталась в плане, попробую при следующем запуске.' } }];"
+      }
+    },
+    {
+      "id": "f28",
+      "name": "Сообщить о сбое",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1960,
+        760
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.editorChat }}",
+        "text": "={{ $json.html }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "f29",
+      "name": "Заметка 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        -60
+      ],
+      "parameters": {
+        "content": "## 1. Тема\nПлан и факты о товарах. Сначала доделываем то, что застряло.",
+        "width": 820,
+        "height": 340,
+        "color": 5
+      }
+    },
+    {
+      "id": "f30",
+      "name": "Заметка 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1470,
+        -60
+      ],
+      "parameters": {
+        "content": "## 2. Автор и редактор\nМодель пишет, код проверяет. До трёх попыток, потом решает человек.",
+        "width": 640,
+        "height": 260,
+        "color": 6
+      }
+    },
+    {
+      "id": "f31",
+      "name": "Заметка 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2130,
+        -60
+      ],
+      "parameters": {
+        "content": "## 3. Черновик\nБез кнопки человека ничего не выходит.",
+        "width": 620,
+        "height": 340,
+        "color": 4
+      }
+    },
+    {
+      "id": "f32",
+      "name": "Заметка 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        330
+      ],
+      "parameters": {
+        "content": "## 4. Решение и публикация\nПервое нажатие закрывает кнопки. Второе ничего не меняет.",
+        "width": 1940,
+        "height": 390,
+        "color": 7
+      }
+    },
+    {
+      "id": "f33",
+      "name": "Заметка 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        735
+      ],
+      "parameters": {
+        "content": "## Если что-то упало\nЧеловек узнаёт шаг и причину, тема не теряется.",
+        "width": 440,
+        "height": 210,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Каждое утро в 10:00": {
+      "main": [
+        [
+          {
+            "node": "Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запуск по ссылке": {
+      "main": [
+        [
+          {
+            "node": "Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Кнопка в Telegram": {
+      "main": [
+        [
+          {
+            "node": "Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Настройки": {
+      "main": [
+        [
+          {
+            "node": "Нажали кнопку?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нажали кнопку?": {
+      "main": [
+        [
+          {
+            "node": "Решение",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "План",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "План": {
+      "main": [
+        [
+          {
+            "node": "Товары",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Товары": {
+      "main": [
+        [
+          {
+            "node": "Что делать",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Что делать": {
+      "main": [
+        [
+          {
+            "node": "Линия",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Линия": {
+      "main": [
+        [
+          {
+            "node": "Автор",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Показать человеку",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Канал",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Автор": {
+      "main": [
+        [
+          {
+            "node": "Редактор",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Редактор": {
+      "main": [
+        [
+          {
+            "node": "Вернуть автору?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Вернуть автору?": {
+      "main": [
+        [
+          {
+            "node": "Автор",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Показать человеку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Показать человеку": {
+      "main": [
+        [
+          {
+            "node": "Черновик с кнопками",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Черновик с кнопками": {
+      "main": [
+        [
+          {
+            "node": "Ждёт решения",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Решение": {
+      "main": [
+        [
+          {
+            "node": "Есть что решать?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Есть что решать?": {
+      "main": [
+        [
+          {
+            "node": "Закрыть кнопки",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ответить на кнопку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Закрыть кнопки": {
+      "main": [
+        [
+          {
+            "node": "Записать решение",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Записать решение": {
+      "main": [
+        [
+          {
+            "node": "Что решили",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ответить на кнопку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Что решили": {
+      "main": [
+        [
+          {
+            "node": "Автор",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Канал",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Канал": {
+      "main": [
+        [
+          {
+            "node": "Пост в Телеграм",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Пост во ВКонтакте",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пост в Телеграм": {
+      "main": [
+        [
+          {
+            "node": "Вышел?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пост во ВКонтакте": {
+      "main": [
+        [
+          {
+            "node": "Вышел?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Вышел?": {
+      "main": [
+        [
+          {
+            "node": "Сообщить редактору",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Что сломалось": {
+      "main": [
+        [
+          {
+            "node": "Сообщить о сбое",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow"
+  },
+  "pinData": {}
+}

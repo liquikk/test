@@ -40,6 +40,7 @@ test('Процесс запустили второй раз за тот же д�
 test('После сбоя повторный запуск отправляет сводку', async () => { world.faults.stock = 4; await run('2026-12-22'); assert.equal(owner().length, 0); await run('2026-12-22'); assert.equal(owner().length, 1); });
 test('Языковая модель недоступна: сводка ушла с выводом по шаблону', async () => { world.faults.llm = 9; const r = await run('2026-12-22'); assert.equal(r.by, 'шаблон'); assert.match(owner()[0].text, /Закажите в первую очередь/); });
 test('Модель выдумала число: её вывод заменён', async () => { world.llm = 'Выручка выросла на 85%, это рекорд года. Закажите 40 проекторов.'; const r = await run('2026-12-22'); assert.equal(r.by, 'шаблон'); assert.match(r.why, /85/); assert.doesNotMatch(owner()[0].text, /85|рекорд/); });
+test('Модель советует заказать то, чего хватает: вывод заменён', async () => { world.llm = 'Вчера продажи заметно выросли. Сегодня закажите лампу «Подсолнух» и проектор «Млечный путь».'; const r = await run('2026-12-22'); assert.equal(r.by, 'шаблон'); assert.match(r.why, /Подсолнух/); assert.doesNotMatch(owner()[0].text, /закажите лампу/); });
 test('Telegram ответил ошибкой: повтор, сообщение одно', async () => { tg.fail({ kind: '500' }, { kind: 'drop' }); await run('2026-12-22'); assert.equal(owner().length, 1); });
 
 const rows = []; const only = process.argv[2];

@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import http from 'node:http';
 import { login, credential, deploy } from '../../../tools/n8n-lab.mjs'; import { telegramEmulator } from '../../../tools/emulators/telegram.mjs';
 const here = new URL('.', import.meta.url).pathname, read = f => fs.readFileSync(here + '../' + f, 'utf8'), faults = {};
-const LLM = process.env.LLM_URL, AI = 'День заметно лучше обычного, сильнее всего выросли розничные точки. Закажите проектор «Млечный путь» и ночник «Тихон», цвет молоко: они закончатся первыми.';
+const LLM = process.env.LLM_URL, AI = JSON.parse(read('demo/ai-samples.json'))['2026-12-22']; // записанный ответ модели, чтобы стенд работал и без неё
 http.createServer((q, r) => { const u = new URL(q.url, 'http://x'), k = u.pathname.slice(1); let b = ''; q.on('data', c => b += c); q.on('end', async () => {
   if (k === 'break') { for (const [a, n] of u.searchParams) faults[a] = +n; return r.end('ok'); }
   if (faults[k] > 0) { faults[k]--; r.writeHead(503); return r.end('Service Unavailable'); }

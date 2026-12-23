@@ -1,0 +1,6 @@
+// Прогоняет весь план через настоящую модель и сохраняет каждую попытку для демо. LLM_URL=... node tests/collect.mjs
+import fs from 'node:fs'; import * as F from '../logic/factory.js';
+const d = new URL('../', import.meta.url).pathname, P = JSON.parse(fs.readFileSync(d + 'data/products.json')), plan = F.parsePlan(fs.readFileSync(d + 'data/plan.csv', 'utf8')), out = [];
+for (const t of plan) { const task = { id: t.id, date: t['дата'], channel: t['канал'], sku: t['товар'], topic: t['тема'] }, product = P[task.sku], tries = []; let notes = [], prev = '';
+  for (let i = 0; i < F.LIMIT; i++) { const s = Date.now(), r = await (await fetch(process.env.LLM_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: F.promptAuthor(task, product, notes, prev), temperature: 0.7, seed: 7 + i, max_tokens: 500 }) })).json(), x = F.review(r.choices[0].message.content, task, product, out.map(o => ({ id: o.task.id, text: o.tries.at(-1).text }))); tries.push({ text: x.text, notes: x.notes, sec: Math.round((Date.now() - s) / 1000) }); console.log(task.id, i + 1, x.notes.join(' | ') || 'принято', '\n', x.text, '\n'); if (x.ok) break; notes = x.notes; prev = x.text; }
+  out.push({ task, tries }); fs.writeFileSync(d + 'demo/runs.json', JSON.stringify({ model: 'Qwen 3.5, 4 млрд параметров, локально', runs: out }, null, 1)); }

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Контент-завод: живое демо</title><meta name="description" content="Побудьте редактором: посмотрите попытки модели, поправьте текст и решите, что выйдет в канал.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="../../leads/demo/demo.css"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<header class="head"><a href="../">К описанию кейса</a><h1>Сегодня главный редактор вы</h1>
+<p>Тексты написала модель, все попытки записаны как есть. Правила редактора работают прямо здесь: допишите «лучший ночник» или «скидка 20%» и посмотрите, что он скажет.</p></header>
+<main>
+<ol class="belt" id="belt" aria-label="План публикаций"></ol>
+<div class="desk3">
+<section class="paper" aria-labelledby="th"><div class="tries" id="tries" role="tablist" aria-label="Попытки автора"></div><h2 id="th"></h2><label class="sr" for="text">Текст поста</label><textarea id="text" spellcheck="false"></textarea>
+<div class="verb"><button id="ok" class="go">Опубликовать</button><button id="re" class="line2">Вернуть автору</button><button id="no" class="line2">Отклонить</button></div><p class="say" id="say" role="status"></p></section>
+<section class="rules" aria-labelledby="rh"><h2 id="rh">Редактор</h2><ul id="rules"></ul><h2>Что сломать</h2><div class="sw"><label><input type="checkbox" id="b-llm" checked><span class="lamp"></span>Модель</label><label><input type="checkbox" id="b-ch" checked><span class="lamp"></span>Каналы</label></div></section>
+<section class="phone out2" aria-label="Канал"><h2>Канал</h2><div class="chat" id="chat" aria-live="polite"><p class="empty" id="empty">Пусто. Без вашей кнопки сюда ничего не попадёт.</p></div></section>
+</div></main>
+<script type="module" src="demo.mjs"></script></body></html>
