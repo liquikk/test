@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Утренняя сводка продаж: кейс</title><meta name="description" content="Процесс в n8n каждое утро читает таблицы продаж и остатков, считает итоги и присылает владельцу одно сообщение. Если что-то сломалось, владелец узнаёт, что именно.">
+<meta property="og:type" content="website"><meta property="og:title" content="Утренняя сводка продаж: кейс"><meta property="og:description" content="Процесс в n8n каждое утро читает таблицы продаж и остатков, считает итоги и присылает владельцу одно сообщение. Если что-то сломалось, владелец узнаёт, что именно."><meta property="og:url" content="https://liquikk.github.io/test/cases/digest/"><meta property="og:image" content="https://liquikk.github.io/test/cases/digest/n8n-ok.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>Утренняя сводка продаж</h1><p class="lead">Процесс в n8n каждое утро читает таблицы продаж и остатков, считает итоги и присылает владельцу одно сообщение. Если что-то сломалось, владелец узнаёт, что именно.</p><div class="acts"><a class="btn" href="demo/">Сломать процесс в демо</a><a class="btn alt" href="#video">Смотреть запись</a></div></div><dl class="facts"><div><dt>13 из 13</dt><dd>проверок пройдено на настоящем n8n, семь из них со сбоями и битыми данными</dd></div><div><dt>18</dt><dd>узлов в процессе, отдельная ветка для ошибок</dd></div><div><dt>0</dt><dd>чисел в сообщении от модели без сверки с расчётом</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Каждое утро владелец «Лумеки» сводит вручную продажи сайта и двух магазинов, смотрит остатки и решает, что заказать. Если таблица не обновилась, он узнаёт об этом последним.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>В 8:30 процесс в n8n читает две таблицы, проверяет их, считает итоги и присылает одно сообщение. Суммы считает код. Языковая модель получает готовые числа и только объясняет, что главное и что заказать.</p>
+<figure><img src="n8n-ok.png" alt="Процесс в редакторе n8n: запуск, чтение таблиц, проверка, расчёт, вывод модели, отправка в Telegram и отдельная ветка ошибок" width="1180" height="720"><figcaption>Рабочий процесс в n8n после успешного запуска. Импортируется одним файлом: <a href="n8n/digest.workflow.json">digest.workflow.json</a>.</figcaption></figure>
+<h3>О чём предупреждает</h3>
+<div class="tw"><table><thead><tr><th>Тревога</th><th>Правило</th></tr></thead><tbody><tr><td>Товар заканчивается</td><td>Остатка меньше чем на 7 дней при средних продажах за последнюю неделю</td></tr><tr><td>Продажи упали</td><td>На 30% и больше ниже среднего за тот же день недели. Понедельник с субботой не сравниваем</td></tr><tr><td>Нет данных</td><td>За день нет ни одной строки или молчит одна из точек. «Продажи 0 ₽» в чат не уходит</td></tr></tbody></table></div></section>
+<section class="step" data-state="fault" id="video"><h2>Что будет при сбое</h2>
+<figure><video controls preload="none" poster="n8n-fail.png" src="n8n.mp4"></video><figcaption>Слева n8n, справа чат владельца. Обычный запуск, потом таблица остатков не отвечает совсем, потом таблица продаж не отвечает дважды.</figcaption></figure>
+<div class="tw"><table><thead><tr><th>Где сломалось</th><th>Что делает процесс</th><th>Что видит владелец</th></tr></thead><tbody>
+<tr><td>Таблица не ответила</td><td>До 4 попыток с паузой 3 секунды</td><td>Обычную сводку. Если не помогло, сообщение с названием шага</td></tr>
+<tr><td>Модель недоступна</td><td>Берёт вывод по шаблону</td><td>Сводку без потери цифр</td></tr>
+<tr><td>Модель назвала число не из расчёта</td><td>Отбрасывает её ответ целиком</td><td>Вывод по шаблону</td></tr>
+<tr><td>Процесс запустили дважды</td><td>Помнит, за какой день уже отправил</td><td>Одно сообщение</td></tr>
+<tr><td>Telegram вернул ошибку</td><td>Повторяет отправку</td><td>Одно сообщение</td></tr></tbody></table></div></section>
+<section class="step"><h2>Процесс</h2>
+<ul><li><b>Данные.</b> 20 товаров, 3 точки, 30 дней, 914 строк. Таблицы сгенерированы с фиксированным зерном, поэтому итоги всегда можно пересчитать.</li>
+<li><b>Один код на всех.</b> Расчёт лежит в одном файле. Он вставлен в узлы n8n, его же используют проверки и <a href="demo/">демо</a>.</li>
+<li><b>Модель называла цвет едой.</b> В товаре «Ночник «Тихон», молоко» она увидела ночник с молоком и так и написала владельцу. Помогло простое: в таблице теперь «цвет молоко».</li>
+<li><b>Проверка чисел появилась не сразу.</b> Просьба «не добавляй чисел» в запросе ничего не гарантирует, поэтому каждое число в ответе сверяется с расчётом кодом.</li></ul>
+<p>Процесс собран с Claude Code: генератор файла для n8n, проверки и эмулятор Telegram. Ответы модели получены на локальной Qwen 3.5 (4 млрд параметров), вместо неё подойдёт любая с совместимым API.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p>13 из 13 проверок проходят на настоящем n8n 2.50. Обычный запуск вместе с проверкой результата занял <b data-ms="0">меньше секунды</b> с моделью-заглушкой. Локальная модель без видеокарты добавляет около 25 секунд.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th><th class="n">Время</th></tr></thead><tbody></tbody></table></div>
+<p>Долгие проверки, 6–9 секунд, это паузы между повторами.</p>
+<div class="why"><p><b>Чего здесь нет.</b> К настоящим Google Таблицам и Telegram процесс не подключён: нужны доступы магазина. Адреса меняются в одном узле «Настройки».</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Установка на одну страницу</span></li><li><a href="n8n/digest.workflow.json">digest.workflow.json</a><span>Процесс для импорта в n8n</span></li><li><a href="logic/digest.js">digest.js</a><span>Проверка данных, расчёт, тексты</span></li><li><a href="data/sales.csv">sales.csv</a> <span>Учебные продажи, рядом <a href="data/stock.csv">остатки</a></span></li><li><a href="tests/run.mjs">run.mjs</a><span>13 проверок на живом n8n</span></li></ul></section></div>
+<script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${(r.ms/1000).toFixed(1).replace('.',',')} с</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

@@ -47,5 +47,5 @@
 <script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${r.ms} мс</td></tr>`).join('')})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../digest/">Утренняя сводка продаж</a><p>Процесс в n8n считает продажи, проверяет остатки и пишет владельцу в Telegram. Видно, что будет, если шаг упадёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

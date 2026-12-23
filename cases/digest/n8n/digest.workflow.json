@@ -1,0 +1,645 @@
+{
+  "name": "Лумека: утренняя сводка продаж",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Каждый день в 8:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Запуск по ссылке",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "digest",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "digest"
+    },
+    {
+      "id": "n3",
+      "name": "Настройки",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({\n  salesUrl: \"https://docs.google.com/spreadsheets/d/ID_ТАБЛИЦЫ/export?format=csv&gid=0\",\n  stockUrl: \"https://docs.google.com/spreadsheets/d/ID_ТАБЛИЦЫ/export?format=csv&gid=1\",\n  llmUrl: \"https://АДРЕС_МОДЕЛИ/v1/chat/completions\",\n  llmModel: \"ИМЯ_МОДЕЛИ\",\n  ownerChat: \"ID_ЧАТА_ВЛАДЕЛЬЦА\",\n  adminChat: \"ID_ЧАТА_ДЛЯ_СБОЕВ\",\n  day: $json.body?.day || $now.setZone('Europe/Moscow').minus({ days: 1 }).toFormat('yyyy-MM-dd')\n}) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Уже отправляли?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Память процесса: какие дни уже ушли владельцу\nconst mem = $getWorkflowStaticData('global');\nmem.sent ??= [];\nconst day = $input.first().json.day;\nreturn [{ json: { day, already: mem.sent.includes(day) } }];"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Новый день",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.already }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Повтор не нужен",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        420
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n7",
+      "name": "Продажи",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $('Настройки').first().json.salesUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "sales"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n8",
+      "name": "Остатки",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $('Настройки').first().json.stockUrl }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "stock"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n9",
+      "name": "Проверка данных",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Расчёт сводки. Этот файл вставляется в узлы Code внутри n8n и импортируется в браузерном демо: формулы одни и те же.\n// Суммы считает код. Языковая модель получает готовые числа и только объясняет их словами.\nconst RULES = { lowStockDays: 7, dropPct: 30, rateDays: 7 };\n\nfunction parseCsv(text) {\n  const lines = String(text ?? '').replace(/^\\uFEFF/, '').split(/\\r?\\n/).filter(l => l.trim());\n  if (!lines.length) return [];\n  const sep = lines[0].includes(';') ? ';' : ',', head = lines[0].split(sep).map(h => h.trim().toLowerCase());\n  return lines.slice(1).map(l => Object.fromEntries(l.split(sep).map((v, i) => [head[i], v.trim()])));\n}\nconst addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);\nconst rub = n => Math.round(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '\\u00a0') + '\\u00a0₽';\nconst plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;\nconst dayName = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });\n\n/** Проверка до расчёта: плохие строки откладываем, при пустом дне сводку не считаем */\nfunction checkData(salesText, stockText, day) {\n  const sales = parseCsv(salesText), stock = parseCsv(stockText), problems = [], good = [], seen = new Set();\n  const names = Object.fromEntries(stock.map(r => [r['артикул'], r['название']]));\n  if (!stock.length || !('остаток' in stock[0])) return { ok: false, reason: 'Таблица остатков пустая или в ней нет колонки «остаток»' };\n  if (!sales.length) return { ok: false, reason: 'Таблица продаж пустая' };\n  for (const c of ['дата', 'точка', 'артикул', 'штук', 'сумма']) if (!(c in sales[0])) return { ok: false, reason: `В таблице продаж нет колонки «${c}»` };\n  sales.forEach((r, i) => {\n    const qty = Number(r['штук']), sum = Number(String(r['сумма']).replace(/\\s/g, '').replace(',', '.')), key = [r['дата'], r['точка'], r['артикул']].join('|'), n = i + 2;\n    if (!/^\\d{4}-\\d\\d-\\d\\d$/.test(r['дата'])) problems.push(`строка ${n}: непонятная дата «${r['дата']}»`);\n    else if (!(qty > 0) || !(sum >= 0) || r['сумма'] === '') problems.push(`строка ${n}: не число или минус`);\n    else if (!names[r['артикул']]) problems.push(`строка ${n}: неизвестный артикул ${r['артикул']}`);\n    else if (seen.has(key)) problems.push(`строка ${n}: повтор`);\n    else { seen.add(key); good.push({ day: r['дата'], shop: r['точка'], sku: r['артикул'], qty, sum }); }\n  });\n  if (!good.some(r => r.day === day)) return { ok: false, reason: `За ${dayName(day)} нет ни одной продажи. Похоже, данные ещё не выгрузились` };\n  return { ok: true, day, sales: good, stock: stock.map(r => ({ sku: r['артикул'], name: r['название'], left: Number(r['остаток']) })), problems };\n}\n\nfunction calc({ day, sales, stock, problems }) {\n  const name = Object.fromEntries(stock.map(s => [s.sku, s.name])), of = f => sales.filter(f).reduce((a, r) => a + r.sum, 0);\n  const shops = [...new Set(sales.map(r => r.shop))], total = of(r => r.day === day);\n  // сравниваем с тем же днём недели: понедельник с воскресеньем сравнивать нечестно\n  const past = [7, 14, 21].map(n => addDays(day, -n)).filter(d => sales.some(r => r.day === d));\n  const usual = past.length ? past.reduce((a, d) => a + of(r => r.day === d), 0) / past.length : null;\n  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;\n  const byShop = shops.map(s => { const now = of(r => r.day === day && r.shop === s), was = past.length ? past.reduce((a, d) => a + of(r => r.day === d && r.shop === s), 0) / past.length : null; return { shop: s, sum: now, usual: was && Math.round(was), change: pct(now, was), silent: !sales.some(r => r.day === day && r.shop === s) }; });\n  byShop.sort((a, b) => (b.usual ?? 0) - (a.usual ?? 0));\n  const items = {}; for (const r of sales) if (r.day === day) { items[r.sku] ??= { name: name[r.sku], qty: 0, sum: 0 }; items[r.sku].qty += r.qty; items[r.sku].sum += r.sum; }\n  const top = Object.values(items).sort((a, b) => b.sum - a.sum || a.name.localeCompare(b.name)).slice(0, 3);\n  const from = addDays(day, -RULES.rateDays + 1), low = [];\n  for (const s of stock) { const q = sales.filter(r => r.sku === s.sku && r.day >= from && r.day <= day).reduce((a, r) => a + r.qty, 0), rate = q / RULES.rateDays; if (rate > 0 && s.left / rate < RULES.lowStockDays) low.push({ name: s.name, left: s.left, days: Math.floor(s.left / rate) }); }\n  low.sort((a, b) => a.days - b.days || a.left - b.left);\n  const change = pct(total, usual), orders = sales.filter(r => r.day === day).reduce((a, r) => a + r.qty, 0);\n  return { day, total, qty: orders, usual: usual && Math.round(usual), change, shops: byShop, top, low, silent: byShop.filter(s => s.silent).map(s => s.shop), drop: change !== null && change <= -RULES.dropPct, dropShops: byShop.filter(s => !s.silent && s.change !== null && s.change <= -RULES.dropPct).map(s => s.shop), problems };\n}\n\n/** Что видит модель: готовые факты без необходимости считать */\nfunction promptFor(c) {\n  return [\n    { role: 'system', content: 'Ты помощник владельца небольшого магазина. По готовым цифрам напиши вывод на русском: два коротких предложения, до 45 слов. Цифры за вчерашний день. Первое предложение: что главное произошло вчера. Второе: какие товары заказать сегодня, назови их. Не считай сам и не добавляй чисел, которых нет в данных. Без приветствий, списков и разметки.' },\n    { role: 'user', content: JSON.stringify({ 'день': dayName(c.day), 'продажи_руб': c.total, 'обычно_в_этот_день_недели_руб': c.usual, 'разница_процентов': c.change, 'по_точкам': c.shops.map(s => ({ 'точка': s.shop, 'руб': s.sum, 'разница_процентов': s.change })), 'лучшие_товары': c.top.map(t => t.name), 'заканчиваются': c.low.map(l => ({ 'товар': l.name, 'осталось_штук': l.left, 'хватит_на_дней': l.days })), 'не_прислали_данные': c.silent }) }\n  ];\n}\nfunction plainConclusion(c) {\n  const a = c.silent.length ? `Нет данных: ${c.silent.join(', ')}, итог неполный.` : c.change === null ? 'Сравнить не с чем: мало истории.' : c.drop ? `Продажи заметно ниже обычного, на ${Math.abs(c.change)}%.` : Math.abs(c.change) <= 10 ? 'День прошёл как обычно.' : `День ${c.change > 0 ? 'лучше' : 'слабее'} обычного на ${Math.abs(c.change)}%.`;\n  return a + (c.low.length ? ` Закажите в первую очередь: ${c.low[0].name}.` : ' Срочных дел по остаткам нет.');\n}\n/** Вывод модели принимается, только если каждое число в нём есть в расчёте */\nfunction acceptConclusion(text, c) {\n  const t = String(text ?? '').replace(/<think>[\\s\\S]*?<\\/think>/g, '').replace(/[*_#`]/g, '').trim();\n  if (t.length < 20) return { text: plainConclusion(c), by: 'шаблон', why: 'модель не ответила' };\n  if (t.length > 420) return { text: plainConclusion(c), by: 'шаблон', why: 'слишком длинный ответ' };\n  const known = new Set(); const put = n => { if (n != null) { known.add(String(Math.abs(n))); known.add(String(Math.round(Math.abs(n) / 1000))); } };\n  [c.total, c.usual, c.change, c.qty, Number(c.day.slice(8)), Number(c.day.slice(0, 4))].forEach(put); c.shops.forEach(s => [s.sum, s.usual, s.change].forEach(put)); c.top.forEach(x => [x.sum, x.qty].forEach(put)); c.low.forEach(l => [l.left, l.days].forEach(put));\n  for (const n of [...c.low, ...c.top].flatMap(x => x.name.match(/\\d+/g) || [])) known.add(n);\n  const alien = (t.replace(/(\\d)[\\s\\u00a0](?=\\d{3}\\b)/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) || []).filter(n => !known.has(n.replace(/[.,]0+$/, '')));\n  if (alien.length) return { text: plainConclusion(c), by: 'шаблон', why: `в ответе модели числа не из расчёта: ${alien.join(', ')}` };\n  return { text: t, by: 'модель', why: '' };\n}\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nfunction message(c, concl) {\n  const sign = n => n === null ? '' : n > 0 ? `, +${n}%` : n < 0 ? `, −${-n}%` : ', как обычно', L = [];\n  L.push(`<b>Продажи, ${dayName(c.day)}</b>`, `${rub(c.total)}${c.change === null ? '' : ` (обычно ${rub(c.usual)}${sign(c.change)})`}`, '');\n  for (const s of c.shops) L.push(s.silent ? `${esc(s.shop)}: нет данных` : `${esc(s.shop)}: ${rub(s.sum)}${sign(s.change)}`);\n  L.push('', '<b>Лучше всего продавались</b>', ...c.top.map(t => `${esc(t.name)}: ${t.qty} шт., ${rub(t.sum)}`));\n  const al = []; if (c.silent.length) al.push(`Не прислали данные: ${c.silent.map(esc).join(', ')}`);\n  if (c.drop) al.push(`Продажи ниже обычного на ${-c.change}%`); else if (c.dropShops.length) al.push(`Просели точки: ${c.dropShops.map(esc).join(', ')}`);\n  for (const l of c.low.slice(0, 5)) al.push(`${esc(l.name)}: осталось ${l.left} шт., хватит на ${l.days} ${plural(l.days, 'день', 'дня', 'дней')}`);\n  if (al.length) L.push('', '<b>Обратите внимание</b>', ...al);\n  if (c.problems.length) L.push('', `Не учтено строк с ошибками: ${c.problems.length} (${esc(c.problems.slice(0, 2).join('; '))}${c.problems.length > 2 ? ' и другие' : ''})`);\n  L.push('', esc(concl.text)); return L.join('\\n');\n}\n\n// ---------- этот узел ----------\nreturn [{ json: checkData($('Продажи').first().json.sales, $('Остатки').first().json.stock, $('Настройки').first().json.day) }];"
+      }
+    },
+    {
+      "id": "n10",
+      "name": "Данные в порядке?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n11",
+      "name": "Расчёт",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Расчёт сводки. Этот файл вставляется в узлы Code внутри n8n и импортируется в браузерном демо: формулы одни и те же.\n// Суммы считает код. Языковая модель получает готовые числа и только объясняет их словами.\nconst RULES = { lowStockDays: 7, dropPct: 30, rateDays: 7 };\n\nfunction parseCsv(text) {\n  const lines = String(text ?? '').replace(/^\\uFEFF/, '').split(/\\r?\\n/).filter(l => l.trim());\n  if (!lines.length) return [];\n  const sep = lines[0].includes(';') ? ';' : ',', head = lines[0].split(sep).map(h => h.trim().toLowerCase());\n  return lines.slice(1).map(l => Object.fromEntries(l.split(sep).map((v, i) => [head[i], v.trim()])));\n}\nconst addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);\nconst rub = n => Math.round(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '\\u00a0') + '\\u00a0₽';\nconst plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;\nconst dayName = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });\n\n/** Проверка до расчёта: плохие строки откладываем, при пустом дне сводку не считаем */\nfunction checkData(salesText, stockText, day) {\n  const sales = parseCsv(salesText), stock = parseCsv(stockText), problems = [], good = [], seen = new Set();\n  const names = Object.fromEntries(stock.map(r => [r['артикул'], r['название']]));\n  if (!stock.length || !('остаток' in stock[0])) return { ok: false, reason: 'Таблица остатков пустая или в ней нет колонки «остаток»' };\n  if (!sales.length) return { ok: false, reason: 'Таблица продаж пустая' };\n  for (const c of ['дата', 'точка', 'артикул', 'штук', 'сумма']) if (!(c in sales[0])) return { ok: false, reason: `В таблице продаж нет колонки «${c}»` };\n  sales.forEach((r, i) => {\n    const qty = Number(r['штук']), sum = Number(String(r['сумма']).replace(/\\s/g, '').replace(',', '.')), key = [r['дата'], r['точка'], r['артикул']].join('|'), n = i + 2;\n    if (!/^\\d{4}-\\d\\d-\\d\\d$/.test(r['дата'])) problems.push(`строка ${n}: непонятная дата «${r['дата']}»`);\n    else if (!(qty > 0) || !(sum >= 0) || r['сумма'] === '') problems.push(`строка ${n}: не число или минус`);\n    else if (!names[r['артикул']]) problems.push(`строка ${n}: неизвестный артикул ${r['артикул']}`);\n    else if (seen.has(key)) problems.push(`строка ${n}: повтор`);\n    else { seen.add(key); good.push({ day: r['дата'], shop: r['точка'], sku: r['артикул'], qty, sum }); }\n  });\n  if (!good.some(r => r.day === day)) return { ok: false, reason: `За ${dayName(day)} нет ни одной продажи. Похоже, данные ещё не выгрузились` };\n  return { ok: true, day, sales: good, stock: stock.map(r => ({ sku: r['артикул'], name: r['название'], left: Number(r['остаток']) })), problems };\n}\n\nfunction calc({ day, sales, stock, problems }) {\n  const name = Object.fromEntries(stock.map(s => [s.sku, s.name])), of = f => sales.filter(f).reduce((a, r) => a + r.sum, 0);\n  const shops = [...new Set(sales.map(r => r.shop))], total = of(r => r.day === day);\n  // сравниваем с тем же днём недели: понедельник с воскресеньем сравнивать нечестно\n  const past = [7, 14, 21].map(n => addDays(day, -n)).filter(d => sales.some(r => r.day === d));\n  const usual = past.length ? past.reduce((a, d) => a + of(r => r.day === d), 0) / past.length : null;\n  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;\n  const byShop = shops.map(s => { const now = of(r => r.day === day && r.shop === s), was = past.length ? past.reduce((a, d) => a + of(r => r.day === d && r.shop === s), 0) / past.length : null; return { shop: s, sum: now, usual: was && Math.round(was), change: pct(now, was), silent: !sales.some(r => r.day === day && r.shop === s) }; });\n  byShop.sort((a, b) => (b.usual ?? 0) - (a.usual ?? 0));\n  const items = {}; for (const r of sales) if (r.day === day) { items[r.sku] ??= { name: name[r.sku], qty: 0, sum: 0 }; items[r.sku].qty += r.qty; items[r.sku].sum += r.sum; }\n  const top = Object.values(items).sort((a, b) => b.sum - a.sum || a.name.localeCompare(b.name)).slice(0, 3);\n  const from = addDays(day, -RULES.rateDays + 1), low = [];\n  for (const s of stock) { const q = sales.filter(r => r.sku === s.sku && r.day >= from && r.day <= day).reduce((a, r) => a + r.qty, 0), rate = q / RULES.rateDays; if (rate > 0 && s.left / rate < RULES.lowStockDays) low.push({ name: s.name, left: s.left, days: Math.floor(s.left / rate) }); }\n  low.sort((a, b) => a.days - b.days || a.left - b.left);\n  const change = pct(total, usual), orders = sales.filter(r => r.day === day).reduce((a, r) => a + r.qty, 0);\n  return { day, total, qty: orders, usual: usual && Math.round(usual), change, shops: byShop, top, low, silent: byShop.filter(s => s.silent).map(s => s.shop), drop: change !== null && change <= -RULES.dropPct, dropShops: byShop.filter(s => !s.silent && s.change !== null && s.change <= -RULES.dropPct).map(s => s.shop), problems };\n}\n\n/** Что видит модель: готовые факты без необходимости считать */\nfunction promptFor(c) {\n  return [\n    { role: 'system', content: 'Ты помощник владельца небольшого магазина. По готовым цифрам напиши вывод на русском: два коротких предложения, до 45 слов. Цифры за вчерашний день. Первое предложение: что главное произошло вчера. Второе: какие товары заказать сегодня, назови их. Не считай сам и не добавляй чисел, которых нет в данных. Без приветствий, списков и разметки.' },\n    { role: 'user', content: JSON.stringify({ 'день': dayName(c.day), 'продажи_руб': c.total, 'обычно_в_этот_день_недели_руб': c.usual, 'разница_процентов': c.change, 'по_точкам': c.shops.map(s => ({ 'точка': s.shop, 'руб': s.sum, 'разница_процентов': s.change })), 'лучшие_товары': c.top.map(t => t.name), 'заканчиваются': c.low.map(l => ({ 'товар': l.name, 'осталось_штук': l.left, 'хватит_на_дней': l.days })), 'не_прислали_данные': c.silent }) }\n  ];\n}\nfunction plainConclusion(c) {\n  const a = c.silent.length ? `Нет данных: ${c.silent.join(', ')}, итог неполный.` : c.change === null ? 'Сравнить не с чем: мало истории.' : c.drop ? `Продажи заметно ниже обычного, на ${Math.abs(c.change)}%.` : Math.abs(c.change) <= 10 ? 'День прошёл как обычно.' : `День ${c.change > 0 ? 'лучше' : 'слабее'} обычного на ${Math.abs(c.change)}%.`;\n  return a + (c.low.length ? ` Закажите в первую очередь: ${c.low[0].name}.` : ' Срочных дел по остаткам нет.');\n}\n/** Вывод модели принимается, только если каждое число в нём есть в расчёте */\nfunction acceptConclusion(text, c) {\n  const t = String(text ?? '').replace(/<think>[\\s\\S]*?<\\/think>/g, '').replace(/[*_#`]/g, '').trim();\n  if (t.length < 20) return { text: plainConclusion(c), by: 'шаблон', why: 'модель не ответила' };\n  if (t.length > 420) return { text: plainConclusion(c), by: 'шаблон', why: 'слишком длинный ответ' };\n  const known = new Set(); const put = n => { if (n != null) { known.add(String(Math.abs(n))); known.add(String(Math.round(Math.abs(n) / 1000))); } };\n  [c.total, c.usual, c.change, c.qty, Number(c.day.slice(8)), Number(c.day.slice(0, 4))].forEach(put); c.shops.forEach(s => [s.sum, s.usual, s.change].forEach(put)); c.top.forEach(x => [x.sum, x.qty].forEach(put)); c.low.forEach(l => [l.left, l.days].forEach(put));\n  for (const n of [...c.low, ...c.top].flatMap(x => x.name.match(/\\d+/g) || [])) known.add(n);\n  const alien = (t.replace(/(\\d)[\\s\\u00a0](?=\\d{3}\\b)/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) || []).filter(n => !known.has(n.replace(/[.,]0+$/, '')));\n  if (alien.length) return { text: plainConclusion(c), by: 'шаблон', why: `в ответе модели числа не из расчёта: ${alien.join(', ')}` };\n  return { text: t, by: 'модель', why: '' };\n}\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nfunction message(c, concl) {\n  const sign = n => n === null ? '' : n > 0 ? `, +${n}%` : n < 0 ? `, −${-n}%` : ', как обычно', L = [];\n  L.push(`<b>Продажи, ${dayName(c.day)}</b>`, `${rub(c.total)}${c.change === null ? '' : ` (обычно ${rub(c.usual)}${sign(c.change)})`}`, '');\n  for (const s of c.shops) L.push(s.silent ? `${esc(s.shop)}: нет данных` : `${esc(s.shop)}: ${rub(s.sum)}${sign(s.change)}`);\n  L.push('', '<b>Лучше всего продавались</b>', ...c.top.map(t => `${esc(t.name)}: ${t.qty} шт., ${rub(t.sum)}`));\n  const al = []; if (c.silent.length) al.push(`Не прислали данные: ${c.silent.map(esc).join(', ')}`);\n  if (c.drop) al.push(`Продажи ниже обычного на ${-c.change}%`); else if (c.dropShops.length) al.push(`Просели точки: ${c.dropShops.map(esc).join(', ')}`);\n  for (const l of c.low.slice(0, 5)) al.push(`${esc(l.name)}: осталось ${l.left} шт., хватит на ${l.days} ${plural(l.days, 'день', 'дня', 'дней')}`);\n  if (al.length) L.push('', '<b>Обратите внимание</b>', ...al);\n  if (c.problems.length) L.push('', `Не учтено строк с ошибками: ${c.problems.length} (${esc(c.problems.slice(0, 2).join('; '))}${c.problems.length > 2 ? ' и другие' : ''})`);\n  L.push('', esc(concl.text)); return L.join('\\n');\n}\n\n// ---------- этот узел ----------\nconst c = calc($input.first().json);\nreturn [{ json: { calc: c, messages: promptFor(c) } }];"
+      }
+    },
+    {
+      "id": "n12",
+      "name": "Вывод ИИ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Настройки').first().json.llmUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Настройки').first().json.llmModel, messages: $json.messages, temperature: 0.3, max_tokens: 220 }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LLM",
+          "name": "Ключ языковой модели"
+        }
+      }
+    },
+    {
+      "id": "n13",
+      "name": "Проверка вывода и текст",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Расчёт сводки. Этот файл вставляется в узлы Code внутри n8n и импортируется в браузерном демо: формулы одни и те же.\n// Суммы считает код. Языковая модель получает готовые числа и только объясняет их словами.\nconst RULES = { lowStockDays: 7, dropPct: 30, rateDays: 7 };\n\nfunction parseCsv(text) {\n  const lines = String(text ?? '').replace(/^\\uFEFF/, '').split(/\\r?\\n/).filter(l => l.trim());\n  if (!lines.length) return [];\n  const sep = lines[0].includes(';') ? ';' : ',', head = lines[0].split(sep).map(h => h.trim().toLowerCase());\n  return lines.slice(1).map(l => Object.fromEntries(l.split(sep).map((v, i) => [head[i], v.trim()])));\n}\nconst addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);\nconst rub = n => Math.round(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '\\u00a0') + '\\u00a0₽';\nconst plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;\nconst dayName = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });\n\n/** Проверка до расчёта: плохие строки откладываем, при пустом дне сводку не считаем */\nfunction checkData(salesText, stockText, day) {\n  const sales = parseCsv(salesText), stock = parseCsv(stockText), problems = [], good = [], seen = new Set();\n  const names = Object.fromEntries(stock.map(r => [r['артикул'], r['название']]));\n  if (!stock.length || !('остаток' in stock[0])) return { ok: false, reason: 'Таблица остатков пустая или в ней нет колонки «остаток»' };\n  if (!sales.length) return { ok: false, reason: 'Таблица продаж пустая' };\n  for (const c of ['дата', 'точка', 'артикул', 'штук', 'сумма']) if (!(c in sales[0])) return { ok: false, reason: `В таблице продаж нет колонки «${c}»` };\n  sales.forEach((r, i) => {\n    const qty = Number(r['штук']), sum = Number(String(r['сумма']).replace(/\\s/g, '').replace(',', '.')), key = [r['дата'], r['точка'], r['артикул']].join('|'), n = i + 2;\n    if (!/^\\d{4}-\\d\\d-\\d\\d$/.test(r['дата'])) problems.push(`строка ${n}: непонятная дата «${r['дата']}»`);\n    else if (!(qty > 0) || !(sum >= 0) || r['сумма'] === '') problems.push(`строка ${n}: не число или минус`);\n    else if (!names[r['артикул']]) problems.push(`строка ${n}: неизвестный артикул ${r['артикул']}`);\n    else if (seen.has(key)) problems.push(`строка ${n}: повтор`);\n    else { seen.add(key); good.push({ day: r['дата'], shop: r['точка'], sku: r['артикул'], qty, sum }); }\n  });\n  if (!good.some(r => r.day === day)) return { ok: false, reason: `За ${dayName(day)} нет ни одной продажи. Похоже, данные ещё не выгрузились` };\n  return { ok: true, day, sales: good, stock: stock.map(r => ({ sku: r['артикул'], name: r['название'], left: Number(r['остаток']) })), problems };\n}\n\nfunction calc({ day, sales, stock, problems }) {\n  const name = Object.fromEntries(stock.map(s => [s.sku, s.name])), of = f => sales.filter(f).reduce((a, r) => a + r.sum, 0);\n  const shops = [...new Set(sales.map(r => r.shop))], total = of(r => r.day === day);\n  // сравниваем с тем же днём недели: понедельник с воскресеньем сравнивать нечестно\n  const past = [7, 14, 21].map(n => addDays(day, -n)).filter(d => sales.some(r => r.day === d));\n  const usual = past.length ? past.reduce((a, d) => a + of(r => r.day === d), 0) / past.length : null;\n  const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;\n  const byShop = shops.map(s => { const now = of(r => r.day === day && r.shop === s), was = past.length ? past.reduce((a, d) => a + of(r => r.day === d && r.shop === s), 0) / past.length : null; return { shop: s, sum: now, usual: was && Math.round(was), change: pct(now, was), silent: !sales.some(r => r.day === day && r.shop === s) }; });\n  byShop.sort((a, b) => (b.usual ?? 0) - (a.usual ?? 0));\n  const items = {}; for (const r of sales) if (r.day === day) { items[r.sku] ??= { name: name[r.sku], qty: 0, sum: 0 }; items[r.sku].qty += r.qty; items[r.sku].sum += r.sum; }\n  const top = Object.values(items).sort((a, b) => b.sum - a.sum || a.name.localeCompare(b.name)).slice(0, 3);\n  const from = addDays(day, -RULES.rateDays + 1), low = [];\n  for (const s of stock) { const q = sales.filter(r => r.sku === s.sku && r.day >= from && r.day <= day).reduce((a, r) => a + r.qty, 0), rate = q / RULES.rateDays; if (rate > 0 && s.left / rate < RULES.lowStockDays) low.push({ name: s.name, left: s.left, days: Math.floor(s.left / rate) }); }\n  low.sort((a, b) => a.days - b.days || a.left - b.left);\n  const change = pct(total, usual), orders = sales.filter(r => r.day === day).reduce((a, r) => a + r.qty, 0);\n  return { day, total, qty: orders, usual: usual && Math.round(usual), change, shops: byShop, top, low, silent: byShop.filter(s => s.silent).map(s => s.shop), drop: change !== null && change <= -RULES.dropPct, dropShops: byShop.filter(s => !s.silent && s.change !== null && s.change <= -RULES.dropPct).map(s => s.shop), problems };\n}\n\n/** Что видит модель: готовые факты без необходимости считать */\nfunction promptFor(c) {\n  return [\n    { role: 'system', content: 'Ты помощник владельца небольшого магазина. По готовым цифрам напиши вывод на русском: два коротких предложения, до 45 слов. Цифры за вчерашний день. Первое предложение: что главное произошло вчера. Второе: какие товары заказать сегодня, назови их. Не считай сам и не добавляй чисел, которых нет в данных. Без приветствий, списков и разметки.' },\n    { role: 'user', content: JSON.stringify({ 'день': dayName(c.day), 'продажи_руб': c.total, 'обычно_в_этот_день_недели_руб': c.usual, 'разница_процентов': c.change, 'по_точкам': c.shops.map(s => ({ 'точка': s.shop, 'руб': s.sum, 'разница_процентов': s.change })), 'лучшие_товары': c.top.map(t => t.name), 'заканчиваются': c.low.map(l => ({ 'товар': l.name, 'осталось_штук': l.left, 'хватит_на_дней': l.days })), 'не_прислали_данные': c.silent }) }\n  ];\n}\nfunction plainConclusion(c) {\n  const a = c.silent.length ? `Нет данных: ${c.silent.join(', ')}, итог неполный.` : c.change === null ? 'Сравнить не с чем: мало истории.' : c.drop ? `Продажи заметно ниже обычного, на ${Math.abs(c.change)}%.` : Math.abs(c.change) <= 10 ? 'День прошёл как обычно.' : `День ${c.change > 0 ? 'лучше' : 'слабее'} обычного на ${Math.abs(c.change)}%.`;\n  return a + (c.low.length ? ` Закажите в первую очередь: ${c.low[0].name}.` : ' Срочных дел по остаткам нет.');\n}\n/** Вывод модели принимается, только если каждое число в нём есть в расчёте */\nfunction acceptConclusion(text, c) {\n  const t = String(text ?? '').replace(/<think>[\\s\\S]*?<\\/think>/g, '').replace(/[*_#`]/g, '').trim();\n  if (t.length < 20) return { text: plainConclusion(c), by: 'шаблон', why: 'модель не ответила' };\n  if (t.length > 420) return { text: plainConclusion(c), by: 'шаблон', why: 'слишком длинный ответ' };\n  const known = new Set(); const put = n => { if (n != null) { known.add(String(Math.abs(n))); known.add(String(Math.round(Math.abs(n) / 1000))); } };\n  [c.total, c.usual, c.change, c.qty, Number(c.day.slice(8)), Number(c.day.slice(0, 4))].forEach(put); c.shops.forEach(s => [s.sum, s.usual, s.change].forEach(put)); c.top.forEach(x => [x.sum, x.qty].forEach(put)); c.low.forEach(l => [l.left, l.days].forEach(put));\n  for (const n of [...c.low, ...c.top].flatMap(x => x.name.match(/\\d+/g) || [])) known.add(n);\n  const alien = (t.replace(/(\\d)[\\s\\u00a0](?=\\d{3}\\b)/g, '$1').match(/\\d+(?:[.,]\\d+)?/g) || []).filter(n => !known.has(n.replace(/[.,]0+$/, '')));\n  if (alien.length) return { text: plainConclusion(c), by: 'шаблон', why: `в ответе модели числа не из расчёта: ${alien.join(', ')}` };\n  return { text: t, by: 'модель', why: '' };\n}\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nfunction message(c, concl) {\n  const sign = n => n === null ? '' : n > 0 ? `, +${n}%` : n < 0 ? `, −${-n}%` : ', как обычно', L = [];\n  L.push(`<b>Продажи, ${dayName(c.day)}</b>`, `${rub(c.total)}${c.change === null ? '' : ` (обычно ${rub(c.usual)}${sign(c.change)})`}`, '');\n  for (const s of c.shops) L.push(s.silent ? `${esc(s.shop)}: нет данных` : `${esc(s.shop)}: ${rub(s.sum)}${sign(s.change)}`);\n  L.push('', '<b>Лучше всего продавались</b>', ...c.top.map(t => `${esc(t.name)}: ${t.qty} шт., ${rub(t.sum)}`));\n  const al = []; if (c.silent.length) al.push(`Не прислали данные: ${c.silent.map(esc).join(', ')}`);\n  if (c.drop) al.push(`Продажи ниже обычного на ${-c.change}%`); else if (c.dropShops.length) al.push(`Просели точки: ${c.dropShops.map(esc).join(', ')}`);\n  for (const l of c.low.slice(0, 5)) al.push(`${esc(l.name)}: осталось ${l.left} шт., хватит на ${l.days} ${plural(l.days, 'день', 'дня', 'дней')}`);\n  if (al.length) L.push('', '<b>Обратите внимание</b>', ...al);\n  if (c.problems.length) L.push('', `Не учтено строк с ошибками: ${c.problems.length} (${esc(c.problems.slice(0, 2).join('; '))}${c.problems.length > 2 ? ' и другие' : ''})`);\n  L.push('', esc(concl.text)); return L.join('\\n');\n}\n\n// ---------- этот узел ----------\n// Если модель недоступна или назвала число не из расчёта, берём шаблонный вывод\nconst c = $('Расчёт').first().json.calc;\nconst concl = acceptConclusion($input.first().json.choices?.[0]?.message?.content, c);\nreturn [{ json: { text: message(c, concl), by: concl.by, why: concl.why, day: c.day } }];"
+      }
+    },
+    {
+      "id": "n14",
+      "name": "Отправить владельцу",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2440,
+        120
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.ownerChat }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "n15",
+      "name": "Запомнить день",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2660,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const mem = $getWorkflowStaticData('global');\nconst r = $('Проверка вывода и текст').first().json;\nmem.sent = [...(mem.sent ?? []), r.day].slice(-60);\nreturn [{ json: { result: 'sent', by: r.by, why: r.why, day: r.day } }];"
+      }
+    },
+    {
+      "id": "n16",
+      "name": "Сообщить: данных нет",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1560,
+        420
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.ownerChat }}",
+        "text": "=<b>Сводки за {{ $('Настройки').first().json.day }} не будет</b>\n{{ $json.reason }}. Когда данные появятся, запустите процесс ещё раз.",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "n17",
+      "name": "Что сломалось",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        760
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Сюда приходят ошибки после всех повторов\nconst e = $input.first().json.error ?? {};\nconst where = $prevNode.name;\nconst text = String(e.message ?? e.description ?? e).replace(/bot\\d+:[\\w-]+/g, 'bot***').slice(0, 200); // ключ бота не должен попасть в чат\nreturn [{ json: { where, text: text.replace(/&/g, '&amp;').replace(/</g, '&lt;') } }];"
+      }
+    },
+    {
+      "id": "n18",
+      "name": "Сообщить о сбое",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1560,
+        760
+      ],
+      "parameters": {
+        "chatId": "={{ $('Настройки').first().json.adminChat }}",
+        "text": "=<b>Сводка за {{ $('Настройки').first().json.day }} не ушла</b>\nШаг: {{ $json.where }}\nПричина: {{ $json.text }}\nПопыток было 4. Проверьте доступ и запустите процесс ещё раз, дубля не будет.",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "TG",
+          "name": "Telegram: бот Лумеки"
+        }
+      }
+    },
+    {
+      "id": "n19",
+      "name": "Заметка 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        20
+      ],
+      "parameters": {
+        "content": "## 1. Когда\nПо расписанию или по ссылке. Второй запуск за тот же день ничего не отправит.",
+        "width": 900,
+        "height": 580,
+        "color": 5
+      }
+    },
+    {
+      "id": "n20",
+      "name": "Заметка 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        20
+      ],
+      "parameters": {
+        "content": "## 2. Данные\nДве таблицы. Каждая читается до 4 раз с паузой 3 секунды. Пустой день не превращается в «продажи 0 ₽».",
+        "width": 860,
+        "height": 580,
+        "color": 4
+      }
+    },
+    {
+      "id": "n21",
+      "name": "Заметка 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        20
+      ],
+      "parameters": {
+        "content": "## 3. Расчёт и вывод\nСчитает код, модель только объясняет. Число, которого нет в расчёте, в сообщение не попадёт.",
+        "width": 1080,
+        "height": 320,
+        "color": 6
+      }
+    },
+    {
+      "id": "n22",
+      "name": "Заметка 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        640
+      ],
+      "parameters": {
+        "content": "## Если что-то упало\nВладелец не остаётся в неведении: приходит сообщение, на каком шаге и почему.",
+        "width": 620,
+        "height": 300,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Каждый день в 8:30": {
+      "main": [
+        [
+          {
+            "node": "Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запуск по ссылке": {
+      "main": [
+        [
+          {
+            "node": "Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Настройки": {
+      "main": [
+        [
+          {
+            "node": "Уже отправляли?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Уже отправляли?": {
+      "main": [
+        [
+          {
+            "node": "Новый день",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Новый день": {
+      "main": [
+        [
+          {
+            "node": "Продажи",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Повтор не нужен",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Продажи": {
+      "main": [
+        [
+          {
+            "node": "Остатки",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Остатки": {
+      "main": [
+        [
+          {
+            "node": "Проверка данных",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка данных": {
+      "main": [
+        [
+          {
+            "node": "Данные в порядке?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Данные в порядке?": {
+      "main": [
+        [
+          {
+            "node": "Расчёт",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Сообщить: данных нет",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Расчёт": {
+      "main": [
+        [
+          {
+            "node": "Вывод ИИ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Вывод ИИ": {
+      "main": [
+        [
+          {
+            "node": "Проверка вывода и текст",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка вывода и текст": {
+      "main": [
+        [
+          {
+            "node": "Отправить владельцу",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Отправить владельцу": {
+      "main": [
+        [
+          {
+            "node": "Запомнить день",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Что сломалось",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Что сломалось": {
+      "main": [
+        [
+          {
+            "node": "Сообщить о сбое",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "saveManualExecutions": true
+  },
+  "pinData": {}
+}

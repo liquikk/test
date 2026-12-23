@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Утренняя сводка: живое демо</title><meta name="description" content="Выберите день, сломайте шаг и посмотрите, что получит владелец магазина.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="../../leads/demo/demo.css"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<header class="head"><a href="../">К описанию кейса</a><h1>Соберите сводку за любой день и сломайте любой шаг</h1>
+<p>Формулы и тексты здесь те же, что в процессе n8n. Таблицы и Telegram учебные, вывод модели записан заранее на локальном прогоне.</p></header>
+<main>
+<section class="paper days"><h2 id="dh">Продажи по дням, ₽</h2><p class="hint">Нажмите на столбик, чтобы собрать сводку за этот день.</p><div class="chart" id="chart" role="listbox" aria-labelledby="dh"></div></section>
+<div class="two">
+<section class="line" aria-label="Шаги процесса"><ol id="steps"></ol>
+<p class="again"><button id="run" class="go">Запустить ещё раз</button></p></section>
+<section class="phone tele" aria-label="Чат владельца"><h2>Чат владельца</h2><div class="chat" id="chat" aria-live="polite"></div></section>
+</div></main>
+<script type="module" src="demo.mjs"></script></body></html>

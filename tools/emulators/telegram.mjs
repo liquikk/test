@@ -3,7 +3,10 @@
 import http from 'node:http';
 export function telegramEmulator({ token = '100:TEST' } = {}) {
   const st = { messages: [], updates: [], calls: [], faults: [], uid: 1, mid: 1, waiters: [] };
-  const push = u => { st.updates.push({ update_id: st.uid++, ...u }); st.waiters.splice(0).forEach(f => f()); };
+  const push = u => {
+    const up = { update_id: st.uid++, ...u }; st.updates.push(up); st.waiters.splice(0).forEach(f => f());
+    if (st.webhook) return fetch(st.webhook.url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': st.webhook.secret_token ?? '' }, body: JSON.stringify(up) }).then(r => r.status).catch(() => 0);
+  };
   const srv = http.createServer((req, res) => {
     const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', async () => {
       const raw = Buffer.concat(chunks).toString(), url = new URL(req.url, 'http://x');
@@ -21,6 +24,9 @@ export function telegramEmulator({ token = '100:TEST' } = {}) {
         if (f.kind === '429') return out(429, { ok: false, error_code: 429, description: `Too Many Requests: retry after ${f.after}`, parameters: { retry_after: f.after } });
         if (f.kind === '500') return out(502, { ok: false, error_code: 502, description: 'Bad Gateway' });
       }
+      if (method === 'setWebhook') { st.webhook = p.url ? { url: p.url, secret_token: p.secret_token } : null; return out(200, { ok: true, result: true }); }
+      if (method === 'deleteWebhook') { st.webhook = null; return out(200, { ok: true, result: true }); }
+      if (method === 'getWebhookInfo') return out(200, { ok: true, result: { url: st.webhook?.url ?? '', pending_update_count: 0 } });
       if (method === 'getMe') return out(200, { ok: true, result: { id: 100, is_bot: true, first_name: 'Лумека', username: 'lumeka_demo_bot' } });
       if (method === 'sendMessage') {
         if (!String(p.text ?? '').trim()) return out(400, { ok: false, error_code: 400, description: 'Bad Request: message text is empty' });
@@ -44,7 +50,7 @@ export function telegramEmulator({ token = '100:TEST' } = {}) {
   });
   return {
     st, token, push,
-    userSays: (chatId, text, extra = {}) => push({ message: { message_id: st.mid++, chat: { id: chatId, type: 'private' }, from: { id: chatId, first_name: 'Гость' }, text, ...extra } }),
+    userSays: (chatId, text, extra = {}) => push({ message: { message_id: st.mid++, chat: { id: chatId, type: 'private' }, from: { id: chatId, first_name: extra.name ?? 'Гость' }, date: Math.floor(Date.now() / 1000), text, ...extra } }),
     press: (chatId, data, message_id) => push({ callback_query: { id: String(st.uid), from: { id: chatId, first_name: 'Ольга' }, message: { message_id, chat: { id: chatId } }, data } }),
     fail: (...f) => st.faults.push(...f),
     listen: (port = 0) => new Promise(r => srv.listen(port, '127.0.0.1', () => r(`http://127.0.0.1:${srv.address().port}`))),
@@ -52,5 +58,5 @@ export function telegramEmulator({ token = '100:TEST' } = {}) {
   };
 }
 const VIEW = `<!doctype html><meta charset="utf-8"><title>Чат менеджера (эмулятор)</title><style>body{margin:0;background:#a9c3cf;font:16px/1.45 "Golos Text",system-ui;padding:18px}h1{font-size:15px;margin:0 0 14px;color:#24414c;font-weight:600}.m{background:#fff;border-radius:4px 14px 14px 14px;padding:10px 14px;margin:0 0 10px;max-width:460px;white-space:pre-wrap;box-shadow:0 1px 1px #0002}.m time{display:block;text-align:right;color:#7b919a;font-size:12px}.k{display:flex;gap:6px;max-width:488px;margin:-4px 0 12px}.k span{flex:1;background:#5b8499;color:#fff;text-align:center;border-radius:8px;padding:8px}</style><h1>Эмулятор Telegram: чат владельца магазина</h1><div id=c></div><script>
-async function f(){const a=await(await fetch('/_messages')).json();c.innerHTML=a.map(m=>'<div class=m>'+(m.parse_mode==='HTML'?m.text:m.text.replace(/</g,'&lt;'))+'<time>'+new Date(m.date*1000).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</time></div>'+(m.reply_markup&&m.reply_markup.inline_keyboard?m.reply_markup.inline_keyboard.map(r=>'<div class=k>'+r.map(b=>'<span>'+b.text+'</span>').join('')+'</div>').join(''):'')).join('')}f();setInterval(f,700)</script>`;
+let n=0;async function f(){const a=await(await fetch('/_messages')).json();c.innerHTML=a.map(m=>'<div class=m>'+(m.parse_mode==='HTML'?m.text:m.text.replace(/</g,'&lt;'))+'<time>'+new Date(m.date*1000).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</time></div>'+(m.reply_markup&&m.reply_markup.inline_keyboard?m.reply_markup.inline_keyboard.map(r=>'<div class=k>'+r.map(b=>'<span>'+b.text+'</span>').join('')+'</div>').join(''):'')).join('');if(a.length!==n){n=a.length;scrollTo({top:1e6,behavior:'smooth'})}}f();setInterval(f,700)</script>`;
 if (process.argv[1] === import.meta.filename) telegramEmulator().listen(Number(process.argv[2] || 8081)).then(u => console.log('Telegram-эмулятор:', u));

@@ -1,0 +1,17 @@
+// Два окна одновременно: n8n и чат владельца. Склейка в один ролик
+const { open } = require('/opt/lab/n8nui.cjs'); const { execFileSync } = require('child_process'); const fs = require('fs'), os = require('os'), path = require('path'); const { chromium } = require('playwright');
+(async () => { const id = process.argv[2], d1 = fs.mkdtempSync(path.join(os.tmpdir(), 'v1-')), d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'v2-')), W = 1180, H = 720;
+  const s = await open({ width: W, height: H, scale: 1, video: d1 }); const t1 = Date.now(); await s.go(id);
+  const ign = s.p.getByText('Ignore for all workflows'); if (await ign.count()) { await ign.click(); await s.p.waitForTimeout(700); const y = s.p.getByRole('button', { name: 'Ignore for all workflows' }).last(); if (await y.count()) await y.click(); await s.p.waitForTimeout(900); } await s.p.keyboard.press('1'); await s.p.waitForTimeout(900);
+  await s.p.evaluate(() => { const c = document.createElement('div'); c.id = '__cap'; c.style.cssText = 'position:fixed;left:50%;top:86px;transform:translateX(-50%);background:#0f2f36;color:#fff;font:600 19px/1.35 sans-serif;padding:11px 20px;border-radius:8px;z-index:99999;text-align:center;white-space:nowrap'; c.style.display = 'none'; document.body.append(c); });
+  const cap = (t, ms) => s.p.evaluate(t => { const c = document.getElementById('__cap'); c.textContent = t; c.style.display = t ? 'block' : 'none'; }, t).then(() => s.p.waitForTimeout(ms));
+  const b2 = await chromium.launch(), c2 = await b2.newContext({ viewport: { width: 420, height: H }, recordVideo: { dir: d2, size: { width: 420, height: H } } }); const t2 = Date.now(), p2 = await c2.newPage(); await p2.goto('http://127.0.0.1:8081/'); await p2.waitForTimeout(400);
+  const start = Date.now(); await cap('Процесс читает таблицы, считает и отправляет сводку', 1500);
+  const run = async () => { await s.p.locator('[data-test-id="execute-workflow-button-Каждый день в 8:30"]').evaluate(b => b.click()); };
+  await run(); await s.p.waitForTimeout(3500); await s.p.screenshot({ path: 'cases/digest/n8n-ok.png' }); await cap('Сводка пришла. Числа посчитал код, вывод написала модель', 3200);
+  await fetch('http://127.0.0.1:8082/break?stock=99'); await cap('Теперь таблица остатков не отвечает', 1500); await run(); await cap('Четыре попытки с паузой в три секунды', 10500); await s.p.screenshot({ path: 'cases/digest/n8n-fail.png' }); await cap('Процесс не молчит: пишет, на каком шаге сломался', 3600);
+  await fetch('http://127.0.0.1:8082/break?stock=0&sales=2'); await cap('Последний случай: таблица не ответила дважды', 1500); await run(); await cap('Повтор помог, владелец ничего не заметил', 9500); await cap('', 200);
+  const end = Date.now(); await s.ctx.close(); await s.b.close(); await c2.close(); await b2.close();
+  const f = d => path.join(d, fs.readdirSync(d)[0]), dur = (end - start) / 1000;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String((start - t1) / 1000), '-t', String(dur), '-i', f(d1), '-ss', String((start - t2) / 1000), '-t', String(dur), '-i', f(d2), '-filter_complex', '[0:v]fps=25[a];[1:v]fps=25[b];[a][b]hstack=inputs=2,pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-crf', '25', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'cases/digest/n8n.mp4']);
+  console.log('ok', dur, fs.statSync('cases/digest/n8n.mp4').size); })().catch(e => { console.log(e.message); process.exit(1); });
