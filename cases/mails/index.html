@@ -28,5 +28,5 @@
 <script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../mails/">Письма, которые знают меру</a><p>Четыре письма магазина и правила, когда молчать. Проживите месяц за клиента и посмотрите, что ему придёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../landing/">Лендинг длиной в одну ночь</a><p>Страница ночника: листаете, и на часах идёт время, темнеет, а к форме заказа наступает утро.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
