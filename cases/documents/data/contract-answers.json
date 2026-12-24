@@ -4,18 +4,23 @@
   "ms": 39751
  },
  "Договор Картонный дом.pdf": {
-  "raw": "{\"payment\": \"2.1\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.2\", \"penaltyThem\": \"3.1\", \"term\": \"4.1\", \"renewal\": \"4.2\", \"priceChange\": \"2.2\", \"court\": \"4.3\", \"rights\": \"\"}"
+  "raw": "{ \"payment\": \"2.1\", \"price\": \"нет\", \"delivery\": \"нет\", \"penaltyUs\": \"3.2\", \"penaltyThem\": \"3.1\", \"term\": \"4.1\", \"renewal\": \"4.2\", \"priceChange\": \"2.2\", \"court\": \"4.3\", \"rights\": \"нет\" }",
+  "ms": 36816
  },
  "dostavka_telezhka.pdf": {
-  "raw": "{\"payment\": \"2.1\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.3\", \"penaltyThem\": \"3.2\", \"term\": \"4.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"4.2\", \"rights\": \"\"}"
+  "raw": "{ \"payment\": \"2.1\", \"price\": \"2.2\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.3\", \"penaltyThem\": \"3.2\", \"term\": \"4.1\", \"renewal\": \"нет\", \"priceChange\": \"нет\", \"court\": \"4.2\", \"rights\": \"нет\" }",
+  "ms": 35249
  },
  "foto-berezkin.pdf": {
-  "raw": "{\"payment\": \"2.2\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.4\", \"penaltyThem\": \"3.3\", \"term\": \"4.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"4.2\", \"rights\": \"\"}"
+  "raw": "{ \"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.4\", \"penaltyThem\": \"3.3\", \"term\": \"4.1\", \"renewal\": \"нет\", \"priceChange\": \"нет\", \"court\": \"4.2\", \"rights\": \"3.2\" }",
+  "ms": 35643
  },
  "vosk_2026-09.pdf": {
-  "raw": "{\"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"\", \"penaltyUs\": \"4.1\", \"penaltyThem\": \"4.2\", \"term\": \"5.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"5.2\", \"rights\": \"\"}"
+  "raw": "{ \"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"нет\", \"penaltyUs\": \"4.1\", \"penaltyThem\": \"4.2\", \"term\": \"5.1\", \"renewal\": \"нет\", \"priceChange\": \"нет\", \"court\": \"5.2\", \"rights\": \"нет\" }",
+  "ms": 36419
  },
  "silikon-format-proekt.pdf": {
-  "raw": "{\"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"1.2\", \"penaltyUs\": \"4.1\", \"penaltyThem\": \"\", \"term\": \"5.1\", \"renewal\": \"5.1\", \"priceChange\": \"\", \"court\": \"5.2\", \"rights\": \"\"}"
+  "raw": "{ \"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"1.2\", \"penaltyUs\": \"4.1\", \"penaltyThem\": \"нет\", \"term\": \"5.1\", \"renewal\": \"5.1\", \"priceChange\": \"нет\", \"court\": \"5.2\", \"rights\": \"нет\" }",
+  "ms": 35867
  }
 }

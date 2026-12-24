@@ -21,7 +21,7 @@ node cli.mjs папка-со-счетами папка-с-договорами �
 
 ## Проверки
 
-`node --test tests/*.test.mjs`: 27 проверок на настоящих PDF. `LLM_URL=... node tests/ask-contracts.mjs` заново спрашивает модель о договорах, верные номера пунктов лежат в `tests/contracts-want.json`.
+`node --test tests/*.test.mjs`: 29 проверок на настоящих PDF. `LLM_URL=... node tests/ask-contracts.mjs` заново спрашивает модель о договорах, верные номера пунктов лежат в `tests/contracts-want.json`.
 
 ## Ограничения
 
