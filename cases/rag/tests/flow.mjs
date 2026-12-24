@@ -1,0 +1,31 @@
+// Проверки трёх процессов на настоящих n8n и Qdrant. Модель отвечает по сценарию: так проверяется путь, а не её настроение.
+import fs from 'node:fs'; import http from 'node:http'; import assert from 'node:assert/strict'; import { lab, here, QDRANT } from './lab.mjs';
+const W = {}, reset = () => Object.assign(W, { say: [], down: false, emb: false, asked: [] });
+// Учебные векторы: слова раскладываются по 1024 ячейкам. Смысла в них нет, для проверки пути достаточно
+const vec = t => { const v = Array(1024).fill(0.001); for (const w of t.toLowerCase().match(/[а-яё]{4,}/g) ?? []) { let h = 0; for (const c of w.slice(0, 5)) h = (h * 31 + c.codePointAt(0)) % 1024; v[h] += 1; } return v; };
+const srv = http.createServer((q, r) => { let b = ''; q.on('data', c => b += c); q.on('end', () => {
+  r.setHeader('content-type', 'application/json'); const p = JSON.parse(b || '{}');
+  if (q.url.endsWith('/embeddings')) { if (W.emb) { r.writeHead(503); return r.end('{}'); } return r.end(JSON.stringify({ data: p.input.map(t => ({ embedding: vec(t) })) })); }
+  if (W.down) { r.writeHead(503); return r.end('{}'); } W.asked.push(p.messages); const s = W.say.shift() ?? '';
+  const message = typeof s === 'string' ? { role: 'assistant', content: s } : { role: 'assistant', content: null, tool_calls: [{ id: 'c' + Date.now(), type: 'function', function: { name: 'search_docs', arguments: JSON.stringify({ query: s.find }) } }] };
+  r.end(JSON.stringify({ id: 'x', object: 'chat.completion', created: 1, model: 'm', choices: [{ index: 0, message, finish_reason: message.tool_calls ? 'tool_calls' : 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }));
+}); }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); reset();
+await fetch(`${QDRANT}/collections/rag-flow`, { method: 'DELETE' }); let docs = JSON.parse(fs.readFileSync(here + 'kb.json'));
+const L = await lab({ llm: `http://127.0.0.1:${srv.address().port}/v1`, name: 'rag-flow', docs: () => docs }), rows = []; let chat = 300;
+const of = c => L.tg.st.messages.filter(m => m.chat.id === c), wait = async (c, n = 1) => { for (let i = 0; i < 300 && of(c).length < n; i++) await new Promise(r => setTimeout(r, 50)); }, ask = async (text, extra) => { L.tg.st.messages.length = 0; L.tg.userSays(++chat, text, { name: 'Лена', ...extra }); await wait(chat); await new Promise(r => setTimeout(r, 500)); return of(chat)[0]?.text ?? ''; };
+const count = async () => (await (await fetch(`${QDRANT}/collections/rag-flow`)).json()).result.points_count;
+const t = async (name, f) => { reset(); const s = Date.now(); let ok = true, m = ''; try { await f(); } catch (e) { ok = false; m = e.message.split('\n').slice(0, 5).join(' '); } rows.push({ name, ok, ms: Date.now() - s }); console.log(ok ? 'ПРОШЁЛ' : 'УПАЛ  ', name, m); };
+await t('Первая загрузка: 12 документов стали 53 выдержками', async () => { assert.deepEqual(await L.load(), { total: 53, added: 53, removed: 0 }); assert.equal(await count(), 53); });
+await t('Повторная загрузка ничего не пересчитывает', async () => { W.emb = true; assert.deepEqual(await L.load(), { total: 53, added: 0, removed: 0 }); });
+await t('В регламенте поменяли один абзац: обновилась одна выдержка, старая удалена', async () => { docs = { ...docs, '02-brak.md': docs['02-brak.md'].replace('На гирлянды 6 месяцев', 'На гирлянды 8 месяцев') }; assert.deepEqual(await L.load(), { total: 53, added: 1, removed: 1 }); assert.equal(await count(), 53); });
+await t('Документы пришли пустыми: старая база цела', async () => { const keep = docs; docs = {}; await L.load(); docs = keep; assert.equal(await count(), 53); });
+await t('Ответ приходит со ссылкой, и в нём уже новый срок', async () => { W.say = [{ find: 'гарантия на гирлянды' }, 'Гарантия 8 месяцев. [Р-02]']; const a = await ask('Какая гарантия на гирлянды?'); assert.match(a, /8 месяцев/); assert.match(a, /Источник: Р-02. Брак и гарантия/); assert.equal(of(900).length, 0); });
+await t('Первый поиск не помог, агент ищет второй раз', async () => { W.say = [{ find: 'дата' }, { find: 'гарантия на гирлянды' }, 'Гарантия 8 месяцев. [Р-02]']; assert.match(await ask('Гирлянда погасла, сколько отвечаем?'), /8 месяцев/); assert.equal(W.asked.length, 3); });
+await t('Модель ответила без поиска: ответ не уходит', async () => { W.say = ['Гарантия 8 месяцев. [Р-02]']; assert.match(await ask('Какая гарантия на гирлянды?'), /Передаю вопрос старшему/); assert.match(of(900)[0].text, /без поиска/); });
+await t('Модель придумала число: ответ не уходит', async () => { W.say = [{ find: 'скидка продавца' }, 'Продавец даёт до 25%. [Р-07]']; assert.doesNotMatch(await ask('Какую скидку может дать продавец?'), /25/); assert.match(of(900)[0].text, /числа не из документа: 25/); });
+await t('Модель сослалась на несуществующий документ: ответ не уходит', async () => { W.say = [{ find: 'скидка продавца' }, 'Да, можно. [Р-99]']; assert.match(await ask('Можно дать скидку?'), /этого нет/); assert.equal(of(900).length, 1); });
+await t('Старший отвечает на сообщение бота, сотрудник получает ответ', async () => { W.say = [{ find: 'отпуск' }, 'В документах этого нет']; await ask('Как оформить отпуск?'); const who = chat, q = of(900)[0].text; assert.match(q, new RegExp(`Диалог ${who}`)); L.tg.st.messages.length = 0; L.tg.userSays(900, 'Напиши заявление за две недели', { name: 'Ольга', reply_to_message: { text: q } }); await wait(who); assert.match(of(who)[0].text, /Ответ старшего смены[\s\S]*за две недели/); });
+await t('Модель недоступна: вопрос уходит человеку, а не пропадает', async () => { W.down = true; await ask('Какая гарантия на гирлянды?'); await wait(900); assert.match(of(900)[0].text, /модель не ответила/); });
+await t('Прислали фото без текста: вопрос уходит человеку, модель не тронута', async () => { await ask(undefined, { photo: [{ file_id: 'x' }] }); assert.match(of(900)[0].text, /без текста/); assert.equal(W.asked.length, 0); });
+await t('Разметка в вопросе не ломает сообщение старшему', async () => { W.say = [{ find: 'лампа' }, 'В документах этого нет']; await ask('Лампа <b>«Тихон» & ко'); assert.match(of(900)[0].text, /&lt;b>/); });
+fs.writeFileSync(here + 'tests/report.json', JSON.stringify({ rows }, null, 1)); console.log(`${rows.filter(r => r.ok).length} из ${rows.length}`); process.exit(rows.every(r => r.ok) ? 0 : 1);

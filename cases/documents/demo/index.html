@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ИИ для документов: живое демо</title><meta name="description" content="14 счетов и 6 договоров проверяются прямо в браузере. Можно положить свой счёт, он никуда не отправится.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="../../../assets/demo.css"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<header class="head"><a href="../">К описанию кейса</a><h1>Двадцать документов. Найдите, что нельзя оплатить и подписать</h1>
+<p>Файлы читаются и проверяются в вашем браузере. Перетащите сюда свой счёт в PDF: он останется на вашем устройстве.</p></header>
+<main class="pay">
+<section class="inbox" aria-label="Документы"><div class="tabs" role="tablist"><button role="tab" id="t-inv" aria-controls="list" aria-selected="true">Счета</button><button role="tab" id="t-con" aria-controls="list" aria-selected="false" tabindex="-1">Договоры</button></div><ul id="list" role="tabpanel" aria-labelledby="t-inv"></ul><label class="drop" id="drop"><input type="file" id="file" accept="application/pdf" multiple><span>Добавить свой счёт</span></label></section>
+<section class="sheet" aria-label="Документ" id="page"></section>
+<section class="verdict" aria-live="polite" id="verdict"></section>
+</main>
+<footer class="out"><p id="sum"></p><div><button id="xls" class="go">Таблица Excel</button><button id="bank" class="ghost">Файл для банка</button></div></footer>
+<script type="module" src="demo.mjs"></script></body></html>

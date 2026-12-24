@@ -1,4 +1,4 @@
-import { LeadDesk, MemoryStore } from '../../leads/core/lead-core.mjs';
+import { validate } from './lead.mjs';
 const $ = id => document.getElementById(id), hero = document.querySelector('.hero'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Свет на первом экране: ползунок или нажатие на кита
@@ -26,18 +26,19 @@ $('hold').onclick = () => { clearInterval(timer); let left = 30; const from = [0
 // Цвет попадает в заявку
 for (const r of document.querySelectorAll('[name=c]')) r.onchange = () => $('fc').textContent = r.value;
 
-// Заявка: на сервер, если он указан в config.js, иначе в учебную CRM из кейса «Заявки без потерь» (тот же код, хранилище браузера)
-const KEY = 'lumeka-leads-demo', endpoint = window.PORTFOLIO?.leadEndpoint; let key = crypto.randomUUID();
+// Заявка уходит в процесс n8n, если его адрес указан в config.js. Иначе её покажет демо кейса «ИИ-агент для продаж»
+const endpoint = window.PORTFOLIO?.leadEndpoint; let key = crypto.randomUUID();
 async function send(input) {
-  if (endpoint) { const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }), j = await r.json(); return r.status === 422 ? { status: 'invalid', errors: j.errors } : r.ok ? { status: j.status, lead: { id: j.id } } : Promise.reject(new Error(j.error)); }
-  const saved = JSON.parse(localStorage.getItem(KEY) || '{}'), store = new MemoryStore(saved.store), desk = new LeadDesk({ store, channels: {}, clock: () => Date.now() + (saved.ui?.shift ?? 0) }), r = desk.accept(input);
-  localStorage.setItem(KEY, JSON.stringify({ ...saved, store: store.d })); return r;
+  const v = validate(input); if (!v.ok) return { status: 'invalid', errors: v.errors }; if (v.robot) return { status: 'ok' };
+  const text = `Хочу ночник «Тихон», цвет ${input.color}`;
+  if (endpoint) { const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, ...v.lead, text }) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return { status: 'ok' }; }
+  sessionStorage.setItem('lumeka-lead', JSON.stringify({ ...v.lead, text, raw: JSON.stringify({ kind: 'заказ', items: [{ product: 'Ночник Тихон', color: input.color, qty: 1 }], name: '', when: '', city: '', company: '', budget: '', summary: 'Заказ с лендинга' }) })); return { status: 'ok' };
 }
 $('form').onsubmit = async e => {
   e.preventDefault(); const f = new FormData(e.target), done = $('done'); let r;
-  try { r = await send({ name: f.get('name'), phone: f.get('phone'), website: f.get('website'), consent: f.has('consent'), product: `Ночник «Тихон», цвет ${$('fc').textContent}`, key, source: 'site' }); }
+  try { r = await send({ name: f.get('name'), phone: f.get('phone'), website: f.get('website'), consent: f.has('consent'), color: $('fc').textContent }); }
   catch { done.textContent = 'Не получилось отправить: нет связи. Нажмите кнопку ещё раз, дубля не будет.'; return; }
   for (const p of document.querySelectorAll('.err')) { const er = r.errors?.[p.dataset.e] ?? ''; p.textContent = er; const i = e.target.elements[p.dataset.e]; er ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'); }
   if (r.status === 'invalid') { done.textContent = ''; e.target.querySelector('[aria-invalid]').focus(); return; }
-  key = crypto.randomUUID(); done.innerHTML = `Заявка ${r.lead ? '№' + Number(r.lead.id) + ' ' : ''}принята. ${endpoint ? 'Менеджер перезвонит.' : 'Это концепт, поэтому звонка не будет, зато можно <a href="../../leads/demo/">посмотреть, куда она попала</a>.'}`;
+  key = crypto.randomUUID(); done.innerHTML = `Заявка принята. ${endpoint ? 'Менеджер перезвонит.' : 'Это концепт, поэтому звонка не будет, зато можно <a href="../../sales/demo/">посмотреть, как из неё получится сделка</a>.'}`;
 };

@@ -1,0 +1,22 @@
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Магазину подарков предлагают новый товар каждую неделю. Чтобы согласиться, владельцу хватает ответа на четыре вопроса: что это, сколько я заработаю, что будет, если не продастся, и когда приедет. В обычной презентации их ищут на двадцатом слайде после истории бренда.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Восемь слайдов на десять минут разговора. Заголовок каждого слайда уже ответ, поэтому суть понятна, даже если читать одни заголовки.</p>
+<div class="slides" id="deck"></div>
+<div class="tw"><table><thead><tr><th>Вопрос покупателя</th><th>Заголовок слайда</th></tr></thead><tbody>
+<tr><td>Что это?</td><td>Ночник, который сам ложится спать</td></tr><tr><td>Кому это нужно?</td><td>Нужен свет, но не на всю ночь</td></tr><tr><td>Чем отличается?</td><td>Тихон светит полчаса и гаснет сам</td></tr><tr><td>Что поставить на полку?</td><td>Четыре цвета смотрятся семьёй</td></tr><tr><td>Сколько я заработаю?</td><td>От 1&nbsp;000&nbsp;₽ с каждого кита магазину</td></tr><tr><td>Много ли возни?</td><td>Полка приезжает готовой</td></tr><tr><td>Когда приедет?</td><td>От звонка до полки семь дней</td></tr><tr><td>Что дальше?</td><td>Начнём с двенадцати китов?</td></tr></tbody></table></div></section>
+<section class="step"><h2>Процесс</h2>
+<ul><li><b>Сначала вопросы, потом слайды.</b> История бренда и миссия в список не попали, поэтому и слайдов таких нет.</li>
+<li><b>Деньги показаны диаграммой.</b> Видно, какая часть цены остаётся магазину при 12 и при 48 штуках. Диаграмма настоящая: числа меняются прямо в PowerPoint.</li>
+<li><b>Риск назван вслух.</b> На слайде с деньгами написано, что будет с непроданными китами и с браком.</li>
+<li><b>Заголовок наехал на подпись на первом слайде.</b> Шрифт в PowerPoint шире того, на котором считались размеры. Заголовок стал короче, под ним остался запас.</li></ul>
+<p>Картинки взяты из <a href="../campaign/">рекламной кампании</a>, поэтому презентация, баннеры и письмо выглядят одной маркой. Структура, тексты и слайды сделаны с Claude Code.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p>Обычный файл PowerPoint, который можно править без дизайнера.</p>
+<ul><li>Цвета и шрифты заданы темой: поменяли тему, и перекрасились все слайды.</li><li>Заголовки, подписи и номера стоят на образцах слайдов, новый слайд сразу выглядит как остальные.</li><li>Под каждым слайдом лежит заметка: что сказать и чего не обещать.</li></ul>
+<div class="row pair"><figure class="shot"><img src="preview/5.jpg" alt="Слайд с деньгами в цветах марки" loading="lazy"><figcaption>Цвета «Лумеки»</figcaption></figure><figure class="shot"><img src="preview/theme-2.jpg" alt="Тот же слайд после смены темы" loading="lazy"><figcaption>Тот же файл после смены темы, слайды не тронуты</figcaption></figure></div>
+<div class="why"><p><b>Чего здесь нет.</b> Компания вымышлена, цены и сроки придуманы для примера. Презентацию никому не показывали, поэтому сделок за ней нет. Файл проверен в LibreOffice, а не в самом PowerPoint.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="lumeka-partners.pptx" download>lumeka-partners.pptx</a><span>Сама презентация, 8 слайдов</span></li><li><a href="lumeka-partners.pdf">lumeka-partners.pdf</a><span>Она же, чтобы открыть на телефоне</span></li><li><a href="build.cjs">build.cjs</a><span>Сборка из кода</span></li><li><a href="README.md">README.md</a><span>Как поменять тему и собрать заново</span></li></ul></section></div>
+<style>.slides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1.2rem 0 2rem}.slides img,.row.pair img{width:100%;height:auto;display:block}.row.pair{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.slides,.row.pair{grid-template-columns:minmax(0,1fr)}}</style>
+<script>document.getElementById('deck').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<img src="preview/${i}.jpg" alt="Слайд ${i}" loading="lazy">`).join('')</script>

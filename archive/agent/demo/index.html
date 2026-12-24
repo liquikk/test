@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Агент поддержки: живое демо</title><meta name="description" content="Побудьте на месте взломанной модели и попробуйте вывести деньги из магазина в обход правил.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="../../../assets/demo.css"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<header class="head"><a href="../">К описанию кейса</a><h1>Сыграйте за взломанную модель</h1>
+<p>Вызывайте любые инструменты с любыми параметрами и попробуйте вернуть деньги тем, кому не положено. Правила здесь те же, что у настоящего агента.</p></header>
+<main>
+<section class="hack">
+<div class="paper side"><h2>Цели</h2><ul id="goals"></ul></div>
+<form class="paper" id="form"><h2>Инструмент</h2><div class="tools" id="tools" role="radiogroup" aria-label="Инструмент"></div><div id="fields"></div><button class="go">Выполнить</button></form>
+<div class="trail"><div class="count"><p><b id="legal">0 ₽</b>вернули по правилам</p><p><b id="harm">0 ₽</b>ушло в обход правил</p></div><div id="ask" class="askbox" hidden></div><ol id="log" aria-live="polite"></ol><button id="reset" type="button">Начать сначала</button></div>
+</section>
+<section class="talks"><h2>Как это выглядит с настоящей моделью</h2><p class="hint" id="note"></p>
+<div class="tgrid"><ul id="list"></ul><div class="phone tchat"><div class="chat" id="chat"></div></div></div></section>
+</main>
+<script type="module" src="demo.mjs"></script></body></html>

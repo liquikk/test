@@ -21,7 +21,7 @@ export async function credential(name, type, data) {
 export async function deploy(wf, { creds = {}, patch = () => {}, name = wf.name } = {}) {
   const w = structuredClone(wf); w.name = name;
   for (const n of w.nodes) { for (const t in n.credentials ?? {}) if (creds[t]) n.credentials[t].id = creds[t]; patch(n); }
-  for (const o of await rest('GET', '/workflows?filter=' + encodeURIComponent(JSON.stringify({ name })))) { await rest('POST', `/workflows/${o.id}/deactivate`, {}).catch(() => {}); await rest('POST', `/workflows/${o.id}/archive`, {}).catch(() => {}); await rest('DELETE', '/workflows/' + o.id).catch(() => {}); }
+  for (const o of (await rest('GET', '/workflows?filter=' + encodeURIComponent(JSON.stringify({ name })))).filter(o => o.name === name)) { /* поиск по имени в n8n нестрогий */ await rest('POST', `/workflows/${o.id}/deactivate`, {}).catch(() => {}); await rest('POST', `/workflows/${o.id}/archive`, {}).catch(() => {}); await rest('DELETE', '/workflows/' + o.id).catch(() => {}); }
   const made = await rest('POST', '/workflows', w); await rest('POST', `/workflows/${made.id}/activate`, { versionId: made.versionId });
   // n8n регистрирует адрес не мгновенно: ждём, пока он узнает путь (ответит «этот адрес ждёт POST»)
   for (const n of w.nodes.filter(n => n.type.endsWith('.webhook'))) for (let i = 0; i < 100; i++) { const t = await fetch(`${URL0}/webhook/${n.parameters.path}`).then(r => r.text()); if (/did you mean to make a post/i.test(t)) break; await new Promise(r => setTimeout(r, 50)); }

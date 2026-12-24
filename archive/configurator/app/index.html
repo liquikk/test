@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Соберите своего Тихона</title><meta name="description" content="Выберите цвет, подставку и надпись. Ночник можно покрутить и включить.">
+<meta property="og:title" content="Соберите своего Тихона"><meta property="og:description" content="Ночник-кит в вашем цвете и с вашей надписью. Покрутите и включите."><meta property="og:image" content="https://liquikk.github.io/test/cases/configurator/cover.jpg">
+<link rel="icon" href="../../../cases/landing/site/img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../cases/landing/site/fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body><main id="app" data-lit="0">
+<header><a class="logo" href="../../../cases/landing/site/">Лумека</a><p id="total" aria-live="polite"></p></header>
+<div class="stage"><canvas id="cv" tabindex="0" role="img" aria-label="Трёхмерная модель ночника. Поворачивается пальцем, мышью или стрелками"></canvas><img id="nogl" src="../cover.jpg" alt="Ночник-кит «Тихон»" hidden>
+<label class="light"><span id="lname">Свет выключен</span><input type="range" id="light" min="0" max="3" step="0.01" value="0" aria-label="Яркость ночника"></label></div>
+<form id="form" novalidate>
+<h1>Соберите своего Тихона</h1>
+<fieldset><legend>Спинка: <b id="cname"></b></legend><div class="drops" id="colors"></div></fieldset>
+<fieldset><legend>Подставка: <b id="wname"></b></legend><div class="planks" id="woods"></div></fieldset>
+<div class="field"><label for="text">Надпись на подставке</label><input id="text" maxlength="12" autocomplete="off" placeholder="Например, Ева" aria-describedby="tn"><p id="tn"></p></div>
+<label class="tick"><input type="checkbox" id="gift"><span>Подарочная коробка, 250 ₽</span></label>
+<dl id="bill"></dl>
+<div class="order" id="order" hidden><div class="field"><label for="name">Имя</label><input id="name" autocomplete="name"><p class="err" data-e="name"></p></div><div class="field"><label for="phone">Телефон</label><input id="phone" type="tel" autocomplete="tel" placeholder="+7"><p class="err" data-e="phone"></p></div><input id="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="tick"><input type="checkbox" id="consent"><span>Согласен на обработку имени и телефона, чтобы мне перезвонили</span></label><p class="err" data-e="consent"></p></div>
+<button class="cta" id="go">Заказать</button>
+<p class="links"><button type="button" id="share">Скопировать ссылку на этого кита</button><button type="button" id="photo">Скачать фото</button></p>
+<p id="say" role="status"></p>
+<p class="foot">Концепт для портфолио. Магазина «Лумека» не существует, купить ночник нельзя. <a href="../">Как это сделано</a></p>
+</form></main>
+<script src="../../../config.js"></script><script type="module" src="bundle.js"></script></body></html>

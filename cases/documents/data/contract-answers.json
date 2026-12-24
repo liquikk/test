@@ -1,0 +1,20 @@
+{
+ "dogovor-svetovod-17.pdf": {
+  "raw": "{\"payment\": \"2.2\", \"price\": \"2.3\", \"delivery\": \"1.2\", \"penaltyUs\": \"4.2\", \"penaltyThem\": \"4.1\", \"term\": \"5.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"5.2\", \"rights\": \"\"}"
+ },
+ "Договор Картонный дом.pdf": {
+  "raw": "{\"payment\": \"2.1\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.2\", \"penaltyThem\": \"3.1\", \"term\": \"4.1\", \"renewal\": \"4.2\", \"priceChange\": \"2.2\", \"court\": \"4.3\", \"rights\": \"\"}"
+ },
+ "dostavka_telezhka.pdf": {
+  "raw": "{\"payment\": \"2.1\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.3\", \"penaltyThem\": \"3.2\", \"term\": \"4.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"4.2\", \"rights\": \"\"}"
+ },
+ "foto-berezkin.pdf": {
+  "raw": "{\"payment\": \"2.2\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.4\", \"penaltyThem\": \"3.3\", \"term\": \"4.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"4.2\", \"rights\": \"\"}"
+ },
+ "vosk_2026-09.pdf": {
+  "raw": "{\"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"\", \"penaltyUs\": \"4.1\", \"penaltyThem\": \"4.2\", \"term\": \"5.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"5.2\", \"rights\": \"\"}"
+ },
+ "silikon-format-proekt.pdf": {
+  "raw": "{\"payment\": \"2.2\", \"price\": \"2.1\", \"delivery\": \"1.2\", \"penaltyUs\": \"4.1\", \"penaltyThem\": \"\", \"term\": \"5.1\", \"renewal\": \"5.1\", \"priceChange\": \"\", \"court\": \"5.2\", \"rights\": \"\"}"
+ }
+}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ИИ-агент для продаж: живое демо</title><meta name="description" content="Выберите обращение клиента и посмотрите, как из него получаются сделка, товары и задача менеджеру.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="../../../assets/demo.css"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<header class="head"><a href="../">К описанию кейса</a><h1>Клиент пишет как умеет. Менеджер получает сделку и задачу</h1>
+<p>Выберите обращение или напишите своё. Разбор, проверки и запросы в CRM те же, что в процессе n8n, а портал Битрикс24 учебный. Сегодня в демо четверг, 24 декабря, 14:20.</p></header>
+<main class="sale">
+<section class="inbox" aria-labelledby="ih"><h2 id="ih">Обращения</h2><ul id="list"></ul></section>
+<section class="talk" aria-label="Переписка"><div class="phone"><div class="chat" id="chat" aria-live="polite"></div><form id="write"><input id="text" aria-label="Сообщение за клиента" placeholder="Написать за клиента" autocomplete="off" maxlength="500"><button>Отправить</button></form></div>
+<div class="sw"><label><input type="checkbox" id="llm" checked><span class="lamp"></span><span>Модель отвечает</span></label><label><input type="checkbox" id="crm" checked><span class="lamp"></span><span>Битрикс24 отвечает</span></label><label><input type="checkbox" id="lose"><span class="lamp"></span><span>Потерять ответ CRM один раз</span></label></div></section>
+<section class="result" id="result" aria-live="polite"></section>
+</main>
+<script type="module" src="demo.mjs"></script></body></html>
