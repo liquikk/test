@@ -12,7 +12,7 @@
 <p>В «Лумеке» 12 регламентов: возвраты, брак, упаковка, скидки. Продавцы не читают их, а спрашивают старшего смены. Старший отвечает по памяти, и ответы расходятся.</p></section>
 <section class="step"><h2>Решение</h2>
 <p>Сотрудник пишет вопрос боту. Поиск находит четыре близкие выдержки, языковая модель отвечает только по ним, код проверяет ответ. Если ответа в базе нет, вопрос уходит старшему смены.</p>
-<figure><img src="n8n.png" alt="Процесс в n8n: сообщение сотрудника, загрузка регламентов, поиск выдержек, ответ модели, проверка, ответ в Telegram и передача старшему" width="1180" height="720"><figcaption>Процесс в n8n, импортируется одним файлом: <a href="n8n/kb.workflow.json">kb.workflow.json</a>.</figcaption></figure>
+<figure><img src="n8n.png" loading="lazy" alt="Процесс в n8n: сообщение сотрудника, загрузка регламентов, поиск выдержек, ответ модели, проверка, ответ в Telegram и передача старшему" width="2050" height="450"><figcaption>Процесс в n8n, импортируется одним файлом: <a href="n8n/kb.workflow.json">kb.workflow.json</a>.</figcaption></figure>
 <div class="tw"><table><thead><tr><th>Что может пойти не так</th><th>Что делает процесс</th></tr></thead><tbody>
 <tr><td>Ответа нет в регламентах</td><td>Честно говорит об этом и передаёт вопрос старшему</td></tr>
 <tr><td>Модель сослалась на документ, которого не было среди найденных</td><td>Ответ не уходит сотруднику</td></tr>
@@ -47,5 +47,5 @@ q('#ba tbody').innerHTML=T.map(k=>`<tr><td>${N[k]}</td><td>${c(a,x=>x.type===k)}
 q('#bad tbody').innerHTML=b.rows.filter(x=>!x.ok).map(x=>`<tr><td>${e(x.q)}</td><td>${e(x.answer)}</td><td>${x.sources.join(', ')||'нет'}</td></tr>`).join('');q('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${e(r.name)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${(r.ms/1000).toFixed(1).replace('.',',')} с</td></tr>`).join('')})()</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../configurator/">Конфигуратор ночника в 3D</a><p>Покупатель крутит кита, меняет цвет и дерево, пишет имя и видит, как это светится. Цена и заявка собираются сами.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

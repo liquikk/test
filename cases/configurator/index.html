@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конфигуратор ночника в 3D: кейс</title><meta name="description" content="Кита можно повернуть, перекрасить, подписать и включить прямо на странице. Менеджер получает заявку, в которой всё уже выбрано.">
+<meta property="og:type" content="website"><meta property="og:title" content="Конфигуратор ночника в 3D: кейс"><meta property="og:description" content="Кита можно повернуть, перекрасить, подписать и включить прямо на странице. Менеджер получает заявку, в которой всё уже выбрано."><meta property="og:url" content="https://liquikk.github.io/test/cases/configurator/"><meta property="og:image" content="https://liquikk.github.io/test/cases/configurator/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>Конфигуратор ночника в 3D</h1><p class="lead">Кита можно повернуть, перекрасить, подписать и включить прямо на странице. Менеджер получает заявку, в которой всё уже выбрано.</p><div class="acts"><a class="btn" href="app/">Собрать своего кита</a></div></div><dl class="facts"><div><dt>36</dt><dd>сочетаний цвета, дерева и упаковки, и любое имя до 12 букв</dd></div><div><dt>305 КБ</dt><dd>весит модель. Её же рисует Blender для лендинга и баннеров</dd></div><div><dt>10 из 10</dt><dd>проверок цен, ссылок и надписей</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>«А можно серого и с именем?» Менеджер описывает словами, как это будет выглядеть, клиент представляет что-то своё. Заказ с ошибкой в цвете или букве уже не вернуть.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Покупатель собирает кита сам: шесть цветов, три дерева, имя на подставке. Модель можно повернуть и включить. Цена пересчитывается сразу, а менеджер получает заявку, где всё уже выбрано.</p>
+<div class="pair"><figure class="shot"><img src="day.jpg" alt="Конфигуратор днём: голубой кит на берёзовой подставке с именем Ева" width="1440" height="900" loading="lazy"><figcaption>День: видно цвет и дерево.</figcaption></figure><figure class="shot"><img src="cover.jpg" alt="Тот же конфигуратор ночью: сливовый кит светится" width="1440" height="900" loading="lazy"><figcaption>Ночь: видно, как цвет ведёт себя со светом. Тёмный силикон светит слабее, и это лучше узнать до покупки.</figcaption></figure></div>
+<h3>Что можно попробовать</h3>
+<ul><li>Скопируйте ссылку и откройте на телефоне: будет тот же кит с тем же именем.</li><li>Скачайте фото. Его рисует браузер, без сервера.</li><li>Оставьте заявку. Она попадёт в учебную CRM из работы <a href="../leads/">«Заявки без потерь»</a>.</li></ul></section>
+<section class="step"><h2>Процесс</h2>
+<p>Кита для лендинга, баннеров и конфигуратора рисует один и тот же код: форма описана формулой, поэтому товар везде одинаковый. Для браузера сетка упрощена с 294 до 26 тысяч треугольников, файл весит 305 КБ.</p>
+<ul><li><b>Кит вывернулся наизнанку.</b> В Blender это незаметно, а браузер рисует только лицевую сторону грани. Проверка объёма показала минус, грани развернулись при выгрузке.</li>
+<li><b>Ссылка ломала страницу.</b> Адрес с цветом constructor проходил проверку, потому что такое слово есть у любого объекта JavaScript. Нашёл это тест на испорченные ссылки.</li>
+<li><b>Имя растягивалось.</b> Надпись рисуется на развёртке подставки, а у неё другие пропорции. Теперь буквы сжимаются заранее и на дереве выглядят обычными.</li></ul>
+<p>Код, модель и тексты сделаны с Claude Code. Трёхмерную сцену рисует библиотека three.js.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p>10 из 10 проверок. В том числе 36 сочетаний цвета, дерева и коробки с четырьмя разными надписями уходят в ссылку и возвращаются без потерь.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Оплаты и склада: заявка уходит менеджеру. Если браузер не умеет 3D, страница показывает картинку, а выбор и заказ работают.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Как поменять цвета, цены и собрать страницу</span></li><li><a href="core/config.mjs">config.mjs</a><span>Цены, надпись, ссылка</span></li><li><a href="app/main.mjs">main.mjs</a><span>Сцена и форма</span></li><li><a href="../../studio/3d/export_web.py">export_web.py</a><span>Выгрузка модели из Blender</span></li><li><a href="tests/config.test.mjs">config.test.mjs</a><span>10 проверок</span></li></ul></section></div>
+<script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../agent/">Агент, которого не уговорить</a><p>Отвечает клиентам, ищет заказы и оформляет возвраты. Попробуйте обмануть его: правила держит код, а не запрос к модели.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

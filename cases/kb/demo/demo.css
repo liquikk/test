@@ -11,3 +11,4 @@
 .shelf{margin-top:2rem}.shelf details{background:var(--field);border-radius:4px;margin-bottom:4px}.shelf summary{cursor:pointer;padding:.7rem 1rem;font-weight:600}.shelf details>div{padding:0 1rem 1rem;max-width:44rem}.shelf h3{margin:.8rem 0 .2rem;font-size:1.1rem}.shelf p{margin:0}
 #docs{columns:2;column-gap:1.4rem}#docs details{break-inside:avoid}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kbchat{height:30rem}#docs{columns:1}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.grid b{grid-column:1/-1;margin-top:.5rem}.grid .grp,.grid .void{display:none}}
+.grid button.none{background:var(--panel-2);color:var(--ink-2)}

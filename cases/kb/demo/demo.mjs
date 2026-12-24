@@ -7,7 +7,7 @@ const Q = a2.rows.map(r => ({ ...r, v1: a1.rows.find(x => x.id === r.id) })), ti
 // Сетка вопросов: две строки, по клетке на вопрос
 const grid = $('grid'); grid.style.setProperty('--n', Q.length); let h = '<span class="void"></span>';
 for (const t of TYPES) { const n = Q.filter(q => q.type === t).length; if (n) h += `<span class="grp" style="grid-column:span ${n}">${t === 'обычный' ? 'Обычные вопросы' : t === 'нет в базе' ? 'Ответа в базе нет' : 'Каверзные'}</span>`; }
-const row = (name, v) => `<b>${name}<small>${Q.filter(q => v(q)?.ok).length} из ${Q.length}</small></b>` + Q.map((q, i) => `<button type="button" data-i="${i}" class="${v(q)?.ok ? '' : 'bad'}" aria-pressed="false" aria-label="${name}, вопрос ${i + 1}: ${esc(q.q)} ${v(q)?.ok ? 'верно' : 'неверно'}">${i + 1}</button>`).join('');
+const row = (name, v) => `<b>${name}<small>${Q.filter(q => v(q)?.ok).length} из ${Q.filter(q => v(q)).length}</small></b>` + Q.map((q, i) => `<button type="button" data-i="${i}" class="${v(q) ? v(q).ok ? '' : 'bad' : 'none'}" aria-pressed="false" aria-label="${name}, вопрос ${i + 1}: ${esc(q.q)} ${v(q) ? v(q).ok ? 'верно' : 'неверно' : 'не задавали'}">${i + 1}</button>`).join('');
 grid.innerHTML = h + row('Первая версия', q => q.v1) + row('Вторая версия', q => q);
 grid.addEventListener('click', e => { const b = e.target.closest('button'); if (b) recorded(+b.dataset.i); });
 

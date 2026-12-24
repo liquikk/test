@@ -95,7 +95,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "cj70n2f",
+              "id": "cobpya7",
               "leftValue": "={{ !!$json.press }}",
               "rightValue": "",
               "operator": {
@@ -191,7 +191,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "cv849lm",
+                    "id": "cudv6yu",
                     "leftValue": "={{ $json.kind }}",
                     "rightValue": "write",
                     "operator": {
@@ -214,7 +214,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "cs00553",
+                    "id": "c7p7j98",
                     "leftValue": "={{ $json.kind }}",
                     "rightValue": "show",
                     "operator": {
@@ -237,7 +237,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "c9zc1q3",
+                    "id": "cvm7qdd",
                     "leftValue": "={{ $json.kind }}",
                     "rightValue": "publish",
                     "operator": {
@@ -260,7 +260,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "cewnmmo",
+                    "id": "cxh2hq7",
                     "leftValue": "={{ $json.kind }}",
                     "rightValue": "broken",
                     "operator": {
@@ -343,7 +343,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "cxl0z7y",
+              "id": "cpn14yr",
               "leftValue": "={{ $json.back }}",
               "rightValue": "",
               "operator": {
@@ -480,7 +480,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "cx0k8ua",
+              "id": "cg7nndq",
               "leftValue": "={{ $json.answer === \"Публикую\" || $json.answer.startsWith(\"Отдал\") || $json.answer.startsWith(\"Отклонён\") }}",
               "rightValue": "",
               "operator": {
@@ -583,7 +583,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "c05jqwx",
+                    "id": "cl9q8cn",
                     "leftValue": "={{ $json.act }}",
                     "rightValue": "rewrite",
                     "operator": {
@@ -606,7 +606,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "cujxh8k",
+                    "id": "ccq40l0",
                     "leftValue": "={{ $json.act }}",
                     "rightValue": "publish",
                     "operator": {
@@ -646,7 +646,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "cepwmpt",
+                    "id": "czl0mc4",
                     "leftValue": "={{ $json.post.channel }}",
                     "rightValue": "telegram",
                     "operator": {
@@ -669,7 +669,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "c8feelh",
+                    "id": "c05o17p",
                     "leftValue": "={{ $json.post.channel }}",
                     "rightValue": "vk",
                     "operator": {
@@ -811,7 +811,7 @@
       "typeVersion": 2,
       "position": [
         1740,
-        760
+        860
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
@@ -825,7 +825,7 @@
       "typeVersion": 1.2,
       "position": [
         1960,
-        760
+        860
       ],
       "parameters": {
         "chatId": "={{ $('Настройки').first().json.editorChat }}",
@@ -921,7 +921,7 @@
       "parameters": {
         "content": "## Если что-то упало\nЧеловек узнаёт шаг и причину, тема не теряется.",
         "width": 440,
-        "height": 210,
+        "height": 300,
         "color": 3
       }
     }
