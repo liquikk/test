@@ -66,7 +66,7 @@ function check(raw, src, now) {
   let a = null, byRules = false; const notes = [], text = src.text, low = norm(text);
   try { const s = String(raw ?? '').replace(/<think>[\s\S]*?<\/think>/g, ''); a = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)); if (!['заказ', 'жалоба', 'другое'].includes(a.kind) || !Array.isArray(a.items)) a = null; } catch { a = null; }
   if (!a) { a = rules(text); byRules = true; notes.push('Модель не ответила, разбор по простым правилам: перечитайте слова клиента'); }
-  const said = numbers(text), has = q => { const w = norm(q).match(/[a-zа-я0-9]+/g) ?? []; return w.length > 0 && w.every(x => low.includes(x.length > 4 ? x.slice(0, -2) : x)); };
+  const said = numbers(text), has = q => { const w = norm(q).match(/[a-zа-я0-9]+/g) ?? []; return w.length > 0 && w.every(x => low.includes(x.length > 4 ? x.slice(0, -2) : x.length === 4 ? x.slice(0, -1) : x)); };
   const items = [], unknown = [];
   for (const i of a.items) {
     const c = CATALOG[i.product]; if (!c) { unknown.push(i.product); continue; }

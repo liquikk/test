@@ -1,6 +1,7 @@
 {
  "dogovor-svetovod-17.pdf": {
-  "raw": "{\"payment\": \"2.2\", \"price\": \"2.3\", \"delivery\": \"1.2\", \"penaltyUs\": \"4.2\", \"penaltyThem\": \"4.1\", \"term\": \"5.1\", \"renewal\": \"\", \"priceChange\": \"\", \"court\": \"5.2\", \"rights\": \"\"}"
+  "raw": "{ \"payment\": \"2.2\", \"price\": \"2.3\", \"delivery\": \"1.2\", \"penaltyUs\": \"4.2\", \"penaltyThem\": \"4.1\", \"term\": \"5.1\", \"renewal\": \"нет\", \"priceChange\": \"нет\", \"court\": \"5.2\", \"rights\": \"нет\" }",
+  "ms": 39751
  },
  "Договор Картонный дом.pdf": {
   "raw": "{\"payment\": \"2.1\", \"price\": \"\", \"delivery\": \"1.2\", \"penaltyUs\": \"3.2\", \"penaltyThem\": \"3.1\", \"term\": \"4.1\", \"renewal\": \"4.2\", \"priceChange\": \"2.2\", \"court\": \"4.3\", \"rights\": \"\"}"
