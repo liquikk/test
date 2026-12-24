@@ -42,8 +42,8 @@ python3 -m http.server 8000
 - `tools/cases.json` хранит названия и цифры, `node tools/build.mjs` собирает из него страницы, `node tools/readme.mjs` этот файл.
 - `config.js` хранит контакты и адрес приёма заявок. Пустые поля на сайте не показываются.
 
-Проверки без внешних сервисов:
+Проверки, которым не нужны n8n и языковая модель. Нужны Node.js 22 и Python 3.11:
 
 ```bash
-node --test cases/*/tests/*.test.mjs
+node tools/test-all.mjs
 ```
