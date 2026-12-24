@@ -37,9 +37,11 @@ function buildIndex(chunks, { stems = true } = {}) {
   const norm = stems ? stem : w => w, docs = chunks.map(c => { const tf = {}; const t = [...words(c.text), ...words(c.head), ...words(c.head), ...words(c.title)].map(norm); for (const w of t) tf[w] = (tf[w] ?? 0) + 1; return { c, tf, len: t.length }; });
   const df = {}; for (const d of docs) for (const w in d.tf) df[w] = (df[w] ?? 0) + 1; return { docs, df, avg: docs.reduce((a, d) => a + d.len, 0) / docs.length, norm };
 }
-function search(ix, query, { k = 4, syn = true } = {}) {
+// near: к лучшему совпадению добавляются остальные разделы того же документа. Иначе находится верный регламент, но не тот абзац
+function search(ix, query, { k = 4, syn = true, near = false } = {}) {
   const q = [...new Set((syn ? expand(query) : words(query)).map(ix.norm))], N = ix.docs.length, idf = w => Math.log(1 + (N - (ix.df[w] ?? 0) + 0.5) / ((ix.df[w] ?? 0) + 0.5));
-  return ix.docs.map(d => ({ ...d.c, score: q.reduce((a, w) => { const f = d.tf[w] ?? 0; return a + idf(w) * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * d.len / ix.avg)); }, 0) })).filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, k);
+  const top = ix.docs.map(d => ({ ...d.c, score: q.reduce((a, w) => { const f = d.tf[w] ?? 0; return a + idf(w) * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * d.len / ix.avg)); }, 0) })).filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, k);
+  return near && top.length ? [...top, ...ix.docs.map(d => d.c).filter(c => c.id === top[0].id && !top.some(t => t.head === c.head && t.id === c.id))] : top;
 }
 const NO = 'В документах этого нет';
 function promptV1(q, hits) { return [{ role: 'system', content: 'Ты помощник магазина. Ответь на вопрос сотрудника по документам.' }, { role: 'user', content: `Документы:\n${hits.map(h => h.text).join('\n\n')}\n\nВопрос: ${q}` }]; }
