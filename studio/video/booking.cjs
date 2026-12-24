@@ -1,0 +1,7 @@
+const { record } = require('../../tools/record.cjs'); const R = '[data-u=rita] ', K = '[data-u=kostya] ';
+record({ url: 'http://127.0.0.1:8000/cases/booking/demo/', out: 'cases/booking/demo.mp4', width: 1440, height: 860, script: async h => {
+  await h.p.waitForSelector(K + '.seat'); await h.cap('Мини-приложение Telegram. Свободен один белый кит', 2300); await h.cap('Рита садится первой', 500); await h.click(R + '.seat[data-seat="5"]', 900); await h.cap('У Кости место тут же занято', 700); await h.move(K + '.seat[data-seat="5"]'); await h.p.locator(K + '.seat[data-seat="5"]').click({ force: true }); await h.wait(1900);
+  await h.cap('Рита не подтвердила за десять минут', 700); await h.click('[data-add="10"]', 1300); await h.cap('Кит снова свободен у обоих', 1700); await h.click(K + '.seat[data-seat="5"]', 700); await h.click(K + '.main', 1200); await h.cap('Костя записан, Рита встаёт в очередь', 700); await h.click(R + '.main', 1500);
+  await h.cap('Кто-то отказался. Место предложено Рите, и только ей', 600); await h.click('[data-off=g0]', 1900); await h.p.evaluate(() => scrollTo({ top: 0, behavior: 'smooth' })); await h.wait(900); await h.click(R + '.seat[data-seat="0"]', 600); await h.click(R + '.main', 1500);
+  await h.cap('За день до занятия бот напоминает. Отказ в этот день решает студия', 600); await h.click('[data-to="23"]', 1200); await h.click(K + '[data-cancel]', 2300); await h.cap('', 300);
+} });

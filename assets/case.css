@@ -50,7 +50,7 @@ body[data-role="design"]{--line:var(--design)} body[data-role="product"]{--line:
 .step[data-state="ok"]::before{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 4px var(--panel),0 0 0 7px var(--ok)}
 .step[data-state="fault"]::before{background:var(--fault);border-color:var(--fault);border-radius:3px;transform:rotate(45deg)}
 
-figure{margin:1.6rem 0} figure img,figure video{border-radius:6px} figcaption{margin-top:.6rem;color:var(--ink-2);font-size:.95rem;max-width:var(--col)} figure.shot img{border:2px solid var(--panel-2)}
+figure{margin:1.6rem 0} figure img,figure video{border-radius:6px} figcaption{margin-top:.6rem;color:var(--ink-2);font-size:.95rem;max-width:var(--col)} figure.shot video{width:100%;background:#0f2f36} figure.shot img,figure.shot video{border:2px solid var(--panel-2)}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.4rem;align-items:start} .pair figure{margin:.6rem 0}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(15rem,1fr);gap:1rem;overflow-x:auto;padding-bottom:.6rem;margin:1.4rem 0}
 .frame{background:var(--field);border-radius:8px;padding:clamp(.8rem,2vw,1.6rem)}
