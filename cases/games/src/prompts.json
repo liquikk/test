@@ -1,0 +1,65 @@
+[
+ {
+  "file": "post-icon-a",
+  "size": "768×768",
+  "seed": 21,
+  "steps": 9,
+  "prompt": "Mobile game key art, stylized 3D cartoon render: a chubby friendly polar bear postman wearing a red postman cap and a big leather mail bag, holds up one glowing letter, stands on a small ice floe, close-up portrait, big expressive face fills the frame, turquoise sea and pink polar sunset behind, simple clean background, strong silhouette, saturated colors, soft rim light, no text"
+ },
+ {
+  "file": "post-cover",
+  "size": "992×576",
+  "seed": 22,
+  "steps": 9,
+  "prompt": "Mobile game cover art, stylized 3D cartoon render: a chubby polar bear postman in a red cap paddles across icy turquoise sea on an ice floe stacked with colorful parcels, dynamic diagonal composition, action on the right side, left third is empty pink polar sunset sky, saturated colors, soft rim light, simple shapes, no text"
+ },
+ {
+  "file": "compote-icon-a",
+  "size": "768×768",
+  "seed": 31,
+  "steps": 9,
+  "prompt": "Mobile game key art, stylized 3D cartoon render: a mischievous raccoon pirate captain with an orange bandana squeezes one eye and hugs a giant glass jar full of glowing red cherry compote, close-up portrait, big face fills the frame, warm yellow background with soft radial light, strong silhouette, glossy fruits, saturated colors, no text"
+ },
+ {
+  "file": "compote-cover",
+  "size": "992×576",
+  "seed": 32,
+  "steps": 9,
+  "prompt": "Mobile game cover art, stylized 3D cartoon render: a raccoon pirate captain with an orange bandana sails in a ship made of a giant glass jam jar on waves of red berry compote, huge cherries and oranges splash around, dynamic composition, ship on the right side, left third is a plain warm yellow sky, saturated colors, no text"
+ },
+ {
+  "file": "mole-icon-a",
+  "size": "768×768",
+  "seed": 41,
+  "steps": 9,
+  "prompt": "Mobile game key art, stylized 3D cartoon render: a determined little mole miner in a yellow hard hat with a bright headlamp drills straight toward the viewer with a big hand drill, rocks and glowing purple crystals fly around, dark violet cave, light beam from the headlamp, close-up, face fills the frame, strong silhouette, saturated colors, no text"
+ },
+ {
+  "file": "mole-cover",
+  "size": "992×576",
+  "seed": 42,
+  "steps": 9,
+  "prompt": "Mobile game cover art, stylized 3D cartoon render, cutaway side view of underground tunnels: a little mole in a yellow hard hat with a headlamp drives a tiny subway train through a dug tunnel, glowing purple crystals and gears in the soil, on the right side, left third is plain dark violet earth, warm train lights, saturated colors, no text"
+ },
+ {
+  "file": "post-icon-b",
+  "size": "768×768",
+  "seed": 121,
+  "steps": 9,
+  "prompt": "Mobile game key art, stylized 3D cartoon render: a chubby polar bear postman in a red cap rides a striped parcel box like a sled down a snowy hill, letters fly behind him, joyful open mouth, close-up from a low angle, bright blue sky, strong silhouette, saturated colors, no text"
+ },
+ {
+  "file": "compote-icon-b",
+  "size": "768×768",
+  "seed": 131,
+  "steps": 9,
+  "prompt": "Mobile game key art, stylized 3D cartoon render: a raccoon pirate captain with an orange bandana looks out of a glass jam jar through a brass spyglass, cherries around, plain teal background, close-up, strong silhouette, saturated colors, no text"
+ },
+ {
+  "file": "mole-icon-b",
+  "size": "768×768",
+  "seed": 141,
+  "steps": 9,
+  "prompt": "Mobile game key art, stylized 3D cartoon render: a little mole in a yellow hard hat with a headlamp peeks out of the window of a rounded orange subway train rushing out of a dark tunnel toward the viewer, purple crystals, close-up, strong silhouette, saturated colors, no text"
+ }
+]
