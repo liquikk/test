@@ -1,0 +1,41 @@
+{
+ "bg": "#0b1534",
+ "fonts": "fonts.css",
+ "css": ".trap{display:none!important}form{position:static!important}.qa summary::after{display:none}",
+ "blocks": [
+  [
+   "1. Вечер, первый экран",
+   ".hero",
+   ".bar"
+  ],
+  [
+   "2. Зачем нужен",
+   "section.dark:not(.how)"
+  ],
+  [
+   "3. Попробовать кнопку",
+   ".how"
+  ],
+  [
+   "4. Из чего сделан",
+   ".macro"
+  ],
+  [
+   "5. Цвета",
+   ".colors"
+  ],
+  [
+   "6. Вопросы в два часа ночи",
+   ".night"
+  ],
+  [
+   "7. Утро, заказ",
+   ".morning"
+  ],
+  [
+   "Подвал",
+   "footer"
+  ]
+ ],
+ "js": "document.querySelector('.stage').insertAdjacentHTML('beforeend','<i class=\"затемнение\" style=\"position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(#0b153400,#0b1534)\"></i>')"
+}
