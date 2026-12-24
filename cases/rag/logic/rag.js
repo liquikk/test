@@ -47,7 +47,8 @@ function checkAnswer(raw, question, seen) {
   const t = String(raw ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/[*_#`]/g, '').trim();
   const hand = why => ({ answered: false, text: `${NO}. Передаю вопрос старшему смены.`, why, sources: [] });
   if (!t) return hand('модель не ответила');
-  if (t.toLowerCase().includes(NO.toLowerCase())) return hand('ответа нет в базе');
+  // Отказ своими словами («в документах нет информации о цене») тоже отказ, даже со ссылкой
+  if (/в (?:документах|регламентах|выдержках|базе)[^.]{0,20} (?:нет|не (?:указан|сказан|найден|описан))/i.test(t)) return hand('ответа нет в базе');
   const parts = seen.join('\n\n').split(/\n\n(?=\[Р-\d+\])/), cited = [...new Set(t.match(/Р-\d+/g) ?? [])];
   if (!parts.some(p => p.startsWith('[Р-'))) return hand('ответ без поиска по документам');
   const ok = cited.filter(id => parts.some(p => p.startsWith(`[${id}]`)));
