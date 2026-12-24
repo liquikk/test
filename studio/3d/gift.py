@@ -1,4 +1,4 @@
-"""Главный образ новогодней графики: кит светится среди подарков. python gift.py wide|tall out w h samples"""
+"""Главный образ новогодней графики: кит светится среди подарков. python gift.py wide|tall|strip out w h samples"""
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from lib import *
 from room import star, NPZ
@@ -39,10 +39,10 @@ def scene(kind):
     navy=paper('pn','#26386f','#f3e6cb','dot',5.2); milk=paper('pm','#f1e7d3','#c9503f','stripe',2.6); red=paper('pr','#b8473a','#b8473a','plain',1); moss=paper('pg','#5f7a62','#f3e6cb','dot',6.5)
     gold=mat('rg','#e6b45a',.32,metallic=.35,sheen=.3); cream=mat('rc','#f4ead6',.4,sheen=.4); crim=mat('rr','#c4473a',.38,sheen=.4)
     gift(1.55,1.2,.95,2.35,.95,-12,navy,gold); gift(1.05,.95,.62,3.55,-.05,18,milk,crim); gift(.92,.8,.5,2.05,-.75,8,red,cream)
-    if kind=='wide': gift(1.5,1.2,1.35,4.35,1.35,6,moss,cream); gift(.8,.7,.42,-2.55,.75,-16,milk,crim)
+    if kind!='tall': gift(1.5,1.2,1.35,4.35,1.35,6,moss,cream); gift(.8,.7,.42,-2.55,.75,-16,milk,crim)
     else: gift(1.25,1.0,.8,-2.35,.95,14,moss,cream); gift(.78,.7,.42,-1.95,-.55,-14,milk,crim)
     st=wood('sw','#ecca97','#d3a86c',2,.5); pap=mat('sp','#f6ecd9',.7)
-    random.seed(4); S=[(-3.6,2.2,2.6,.34),(-2.0,1.5,3.5,.26),(-.4,2.3,2.75,.38),(1.3,1.6,3.2,.24),(2.7,2.2,2.5,.3),(4.4,1.8,3.3,.36),(-5.3,2.0,3.3,.28),(6.2,2.1,2.7,.3)] if kind=='wide' else [(-2.1,1.8,3.0,.3),(-.9,2.2,4.2,.36),(.5,1.6,3.5,.26),(1.8,2.1,4.7,.34),(2.6,1.7,3.1,.28),(-2.7,2.2,5.3,.26)]
+    random.seed(4); S=[(-3.6,2.2,2.6,.34),(-2.0,1.5,3.5,.26),(-.4,2.3,2.75,.38),(1.3,1.6,3.2,.24),(2.7,2.2,2.5,.3),(4.4,1.8,3.3,.36),(-5.3,2.0,3.3,.28),(6.2,2.1,2.7,.3)] if kind!='tall' else [(2.45,1.8,2.75,.28),(-2.45,2.2,2.35,.26),(-1.55,2.0,2.85,.20)]
     for i,(x,y,z,q) in enumerate(S):
         star(q,.10,(x,y,z),(math.radians(90),0,math.radians(random.uniform(-24,24))),st if i%2 else pap); cyl('th',.006,12,(x,y,z+q+6),pap,0,v=8)
     for x,y,q in ((-1.45,-1.35,.13),(1.25,-1.5,.10)): star(q*1.5,.06,(x,y,-.735),(0,0,random.random()),st)
@@ -50,5 +50,6 @@ def scene(kind):
 if __name__=='__main__':
     kind,out,w,h,sp=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:6]); scene(kind)
     if kind=='wide': camera((-1.45,-13.2,2.0),(-1.45,0,.80),50)
+    elif kind=='strip': camera((-2,-14.5,2.0),(-2,0,.95),29)
     else: camera((.05,-13.5,2.0),(.05,0,1.75),47)
     render(out,w,h,sp)

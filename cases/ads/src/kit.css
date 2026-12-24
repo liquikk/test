@@ -1,0 +1,12 @@
+:root{--night:#0b1534;--light:#ffc766;--milk:#fbf6ea;--ink:#16224f}
+*{box-sizing:border-box;margin:0}body{background:#59627c;padding:30px;display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start}
+.ab{position:relative;overflow:hidden;background:#050b22;color:var(--milk);font-family:"Alegreya Sans",sans-serif;flex:none;isolation:isolate}.post{width:1080px;height:1350px}
+.ab>*{position:absolute}.ab h2{font:800 40px/.93 Alegreya,serif;letter-spacing:-.018em;text-wrap:balance;font-variant-numeric:lining-nums;padding-bottom:.12em}.ab p{line-height:1.18;font-weight:500;font-variant-numeric:lining-nums;text-wrap:balance}
+/* Главный приём: буквы освещает сам кит. Точка света приходит из kit.js в координатах заголовка */
+.night h2{background:radial-gradient(circle at var(--lx) var(--ly),#fffaf0 0,#ffe7b4 calc(var(--r)*.34),#ffcf7f calc(var(--r)*.62),#a9b5de var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
+.night p:not(.btn){text-shadow:0 0 .6em #050b22}
+.btn{display:grid;place-items:center;border-radius:99px;background:var(--light);color:var(--night);font-weight:800!important;padding:0 .8em;white-space:nowrap;line-height:1!important}.logo{font-family:Alegreya,serif;font-weight:800!important}
+.day{background:#c3d3e6;color:var(--ink)}.fill{width:100%;display:block}.photo .fill{height:100%;object-fit:cover}.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b1534e8,#0b153466 40%,transparent 55%,transparent 72%,#0b1534e0);z-index:0}.photo h2,.photo p{z-index:1}
+.two>div{inset:0}.two .d{background:radial-gradient(circle at 40% 45%,#dfe9f4,#b9cbe1)}.two .n{background:radial-gradient(circle at 52% 60%,#3b3a62,#0b1534 62%);clip-path:polygon(100% 0,100% 100%,0 100%,0 86%)}.two img{position:absolute;left:-95px;top:240px;width:1270px}
+.ab svg{inset:0;width:100%;height:100%}.ab[data-scene] h2{z-index:1;color:var(--milk)}.ab[data-dark] h2{color:#c3cdec}
+.fade{--e:#02040f}.fade::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 72%,#02040f 93%)}
