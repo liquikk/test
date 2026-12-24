@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Домовой чат: открытка из окон: кейс</title><meta name="description" content="Вы пишете в чат панельного дома, жильцы отвечают и включают свет так, что ваши слова читает весь двор. Открытка уходит ссылкой.">
+<meta property="og:type" content="website"><meta property="og:title" content="Домовой чат: открытка из окон: кейс"><meta property="og:description" content="Вы пишете в чат панельного дома, жильцы отвечают и включают свет так, что ваши слова читает весь двор. Открытка уходит ссылкой."><meta property="og:url" content="https://liquikk.github.io/test/cases/domchat/"><meta property="og:image" content="https://liquikk.github.io/test/cases/domchat/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="design"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../?role=design">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>Домовой чат: открытка из окон</h1><p class="lead">Вы пишете в чат панельного дома, жильцы отвечают и включают свет так, что ваши слова читает весь двор. Открытка уходит ссылкой.</p><div class="acts"><a class="btn" href="app/">Написать соседям</a></div></div><dl class="facts"><div><dt>18</dt><dd>жильцов со своими силуэтами и репликами</dd></div><div><dt>163</dt><dd>КБ весит вся страница вместе со шрифтами</dd></div><div><dt>1</dt><dd>готовая картинка, всё остальное нарисовано кодом</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Новогодние открытки брендов похожи: логотип, ёлка, «поздравляем». Их не пересылают, потому что в них нет ни слова от того, кто шлёт. Магазину ночников нужен повод, чтобы люди сами показали друг другу свет в окне.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Панельный дом и его чат. Пишете пару слов, соседи отвечают и включают свет так, что слова читает весь двор. Потом открытка уходит ссылкой тому, кому вы писали.</p>
+<figure class="shot"><video controls preload="none" poster="cover.jpg" src="demo.mp4"></video><figcaption>Полминуты без звука: сообщение, соседи, весь дом в огнях. <a href="app/">Попробуйте сами</a>, это быстрее, чем смотреть.</figcaption></figure>
+<ul><li><b>Чат вместо формы.</b> Никаких «введите текст поздравления». Домовой чат знаком каждому, и сразу понятно, что делать.</li>
+<li><b>Восемнадцать жильцов.</b> Кот, рассада под розовой лампой, телескоп, ремонт с августа. Каждый живёт в своей квартире и отвечает своими словами. По окнам можно стучать.</li>
+<li><b>Товар внутри истории.</b> В некоторых окнах горит ночник-кит. Когда открытка готова, сосед сам спрашивает, откуда он.</li>
+<li><b>Получатель видит то же самое.</b> Тёмный дом, «Аня, подойдите к окну», и окна зажигаются для неё. В конце кнопка «Написать ответ», и круг начинается заново.</li></ul>
+<div class="pair3"><figure><img src="get.jpg" width="390" height="844" alt="Телефон получателя: дом почти тёмный, старшая по дому зовёт Аню к окну" loading="lazy"><figcaption>Так открытку видит получатель</figcaption></figure><figure><img src="show.jpg" width="390" height="844" alt="Телефон: в окнах горит «Выходи», соседи пишут в чат" loading="lazy"><figcaption>На телефоне дом подходит ближе</figcaption></figure><figure><img src="card.jpg" width="640" height="800" alt="Картинка для отправки: дом с надписью «С новым годом, мама»" loading="lazy"><figcaption>Картинка: дом растёт под длину текста</figcaption></figure></div></section>
+<section class="step"><h2>Процесс</h2>
+<p>Весь рисунок сделан кодом: небо, снег, деревья, силуэты. Готовая картинка одна, ночник на подоконнике. Поэтому дом сам подстраивается под экран и под длину текста.</p>
+<figure class="shot"><img src="people.jpg" width="1440" height="420" alt="Восемнадцать окон крупно: кот, ёлка, чай, гитара, телескоп, рассада и другие" loading="lazy"><figcaption>Жильцы крупно. На экране каждое окно размером с ноготь, поэтому силуэт должен читаться сразу.</figcaption></figure>
+<h3>Что пришлось чинить</h3>
+<ul><li><b>«ПОЗД-РАВЛ-ЯЮ».</b> Длинные слова рвались где попало. Добавлен перенос по слогам, теперь «ПОЗ-ДРАВ-ЛЯЮ».</li>
+<li><b>Одинокая «С».</b> «С новым» не помещалось в строку, и предлог оставался один. Окна стали уже, столбцов больше.</li>
+<li><b>Кит в сугробе.</b> Ночник стоял прямо на снегу и казался великаном. Появился подоконник, и стало ясно, что вы смотрите из своей комнаты.</li>
+<li><b>Ругательства.</b> Это первое, о чём спросит бренд. Дом отказывается показывать их даже с пробелами и латинскими буквами. Отдельная проверка следит, чтобы не пострадали «застрахуй» и «оглобля».</li></ul>
+<p>Идея, рисунки, реплики и код сделаны с Claude Code.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p id="sum"></p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Открытку никто не рассылал, поэтому доли пересылок нет. Фильтр ловит частые ругательства, а не любую обиду: перед большим запуском его список нужно расширить.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Где менять буквы, реплики и жильцов</span></li><li><a href="core/house.mjs">house.mjs</a><span>Шрифт из окон, переносы, ссылка, фильтр</span></li><li><a href="app/paint.mjs">paint.mjs</a><span>Рисунок: дом, двор, жильцы</span></li><li><a href="app/app.mjs">app.mjs</a><span>Чат и порядок, в котором зажигается свет</span></li><li><a href="tests/house.test.mjs">house.test.mjs</a><span>Проверки</span></li></ul></section></div>
+<style>.pair3{display:grid;grid-template-columns:1fr 1fr 1.72fr;gap:16px;margin:1.6rem 0}.pair3 figure{margin:0}.pair3 img{width:100%;height:auto;border-radius:12px;display:block}.pair3 figcaption{font-size:.95rem;padding-top:8px}@media(max-width:700px){.pair3{grid-template-columns:1fr 1fr}.pair3 figure:last-child{grid-column:1/-1}}</style>
+<script>fetch('tests/report.json').then(r=>r.json()).then(t=>{document.getElementById('sum').textContent=`${t.passed} из ${t.total} проверок проходят. Страница проверена на семи размерах экрана, от 320 пикселей до 1920, ничего не вылезает за край. Вся страница весит 163 КБ вместе со шрифтами.`;document.querySelector('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../ads/">Подарите полчаса света</a><p>Рекламный комплект магазина: шесть баннеров, посты с каруселью, живой баннер и презентация для партнёров.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
