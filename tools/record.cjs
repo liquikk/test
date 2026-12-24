@@ -1,13 +1,13 @@
 // Запись экрана со сценарием и подписями. Использование: const { record } = require('../tools/record.cjs')
 const { chromium } = require('playwright'); const { execFileSync } = require('child_process'); const fs = require('fs'); const os = require('os'); const path = require('path');
-async function record({ url, out, width = 1280, height = 720, script, poster, dark }) {
+async function record({ url, out, width = 1280, height = 720, script, poster, bottom = 22 }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rec-')), b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width, height }, recordVideo: { dir, size: { width, height } } }), p = await ctx.newPage(); const t0 = Date.now();
-  await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => {
-    const c = document.createElement('div'); c.id = '__cap'; c.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f2f36;color:#fff;font:600 21px/1.35 "Golos Text",sans-serif;padding:12px 22px;border-radius:8px;z-index:99999;width:max-content;max-width:86%;text-align:center;opacity:0;transition:opacity .25s;box-shadow:0 6px 30px #0005;pointer-events:none';
+  await ctx.addInitScript(bottom => addEventListener('DOMContentLoaded', () => {
+    const c = document.createElement('div'); c.id = '__cap'; c.style.cssText = 'position:fixed;left:50%;bottom:' + bottom + 'px;transform:translateX(-50%);background:#0f2f36;color:#fff;font:600 21px/1.35 "Golos Text",sans-serif;padding:12px 22px;border-radius:8px;z-index:99999;width:max-content;max-width:86%;text-align:center;opacity:0;transition:opacity .25s;box-shadow:0 6px 30px #0005;pointer-events:none';
     const m = document.createElement('div'); m.id = '__cur'; m.style.cssText = 'position:fixed;width:22px;height:22px;border-radius:50%;background:#e3a008cc;border:2px solid #fff;z-index:99998;left:-50px;top:0;transform:translate(-50%,-50%);transition:left .45s cubic-bezier(.3,.7,.3,1),top .45s cubic-bezier(.3,.7,.3,1);pointer-events:none;box-shadow:0 0 0 1px #0004';
     document.body.append(c, m);
-  }));
+  }), bottom);
   await p.goto(url, { waitUntil: 'load' });
   const h = {
     p, ctx, wait: ms => p.waitForTimeout(ms),
