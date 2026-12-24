@@ -10,3 +10,4 @@
 .two>div{inset:0}.two .d{background:radial-gradient(circle at 40% 45%,#dfe9f4,#b9cbe1)}.two .n{background:radial-gradient(circle at 52% 60%,#3b3a62,#0b1534 62%);clip-path:polygon(100% 0,100% 100%,0 100%,0 86%)}.two img{position:absolute;left:-95px;top:240px;width:1270px}
 .ab svg{inset:0;width:100%;height:100%}.ab[data-scene] h2{z-index:1;color:var(--milk)}.ab[data-dark] h2{color:#c3cdec}
 .fade{--e:#02040f}.fade::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 72%,#02040f 93%)}
+.q{width:540px;height:515px;background:url(img/lineup.jpg) var(--p) 65%/2520px auto}.q p{position:absolute;left:56px;top:44px;font:800 58px/1 Alegreya,serif}

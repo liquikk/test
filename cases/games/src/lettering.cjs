@@ -1,0 +1,21 @@
+// Надпись как векторная фигура: каждая буква стоит отдельно, поворачивается, растёт и получает толщину
+// node lettering.cjs  →  ../img/<игра>-title.svg и ../img/<игра>-icon.svg
+const opentype = require('opentype.js'), fs = require('fs'), path = require('path'); const F = process.env.FONTS || path.resolve(__dirname, '../fonts');
+const load = n => { const b = fs.readFileSync(`${F}/${n}`); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
+function letters(font, text, size, { gap = 0, arc = 0, bounce = [], tilt = [], grow = [], skew = 0 }, cx, y) {
+  const G = [...text].map((c, i) => { if (c === ' ') return { sp: 1, w: size * .3, k: 1 }; const g = font.charToGlyph(c), k = grow[i % (grow.length || 1)] ?? 1; return { g, k, w: g.advanceWidth / font.unitsPerEm * size * k }; }), W = G.reduce((s, a) => s + a.w + gap, -gap); let x = cx - W / 2; const out = [];
+  G.forEach((a, i) => { const mx = x + a.w / 2, u = (mx - cx) / (W / 2 || 1), dy = arc * u * u + (bounce[i % (bounce.length || 1)] ?? 0), rot = Math.atan(2 * arc * u / (W / 2 || 1)) * 180 / Math.PI + (tilt[i % (tilt.length || 1)] ?? 0); if (!a.sp) { const p = a.g.getPath(0, 0, size * a.k); out.push({ d: p.toPathData(1), t: `translate(${mx.toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${rot.toFixed(2)}) skewX(${skew}) translate(${(-a.w / 2).toFixed(1)} 0)` }); } x += a.w + gap; }); return { out, W };
+}
+/** Слои снизу вверх: обводка с толщиной, боковая грань, лицо, блик */
+function draw(L, { stroke, edge, side, depth = [0, 14], face, shine, id }) {
+  const p = (o, a) => o.map(l => `<path transform="${l.t}" d="${l.d}" ${a}/>`).join(''), steps = 7, S = Array.from({ length: steps }, (_, i) => (i + 1) / steps);
+  return `<g stroke-linejoin="round" fill-rule="nonzero">${S.map(k => `<g transform="translate(${depth[0] * k} ${depth[1] * k})">${p(L, `fill="${edge}" stroke="${edge}" stroke-width="${stroke}"`)}</g>`).reverse().join('')}${p(L, `fill="${edge}" stroke="${edge}" stroke-width="${stroke}"`)}${S.map(k => `<g transform="translate(${depth[0] * k * .55} ${depth[1] * k * .55})">${p(L, `fill="${side}" stroke="${side}" stroke-width="${stroke * .22}"`)}</g>`).reverse().join('')}${p(L, `fill="url(#${id})" stroke="${shine}" stroke-width="${stroke * .1}"`)}</g>`;
+}
+const svg = (w, h, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs>${defs}</defs>${body}</svg>`, grad = (id, y1, y2, ...c) => `<linearGradient id="${id}" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0" y2="1">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+const GAMES = {
+  post: { font: 'rubik-bubbles', w: 470, h: 330, lines: [['ПОЧТА', 150, { arc: 16, tilt: [-4, 2, -2, 3, 5], grow: [1.08, 1, 1, 1, 1.08], gap: -1 }, 235, 138], ['НА КРАЮ СВЕТА', 62, { arc: 13, gap: 0 }, 235, 218]], st: { stroke: 24, edge: '#7c1226', side: '#d6304a', depth: [0, 16], shine: '#ffffff', id: 'g' }, c: ['#ffffff', '#fff3e6', '#ffd9cf'] },
+  compote: { font: 'dela-gothic-one', w: 470, h: 330, lines: [['КАПИТАН', 90, { arc: -15, tilt: [-3, 0, 2, 0, -2, 0, 3], gap: 0 }, 235, 108], ['КОМПОТ', 130, { arc: 10, grow: [1, 1.1, 1, 1, 1.1, 1], bounce: [0, 7, 0, 0, 7, 0], tilt: [-5, 3, -2, 2, -3, 5], gap: -1 }, 235, 214]], st: { stroke: 24, edge: '#5c0f1f', side: '#d3172f', depth: [0, 17], shine: '#fff2b8', id: 'g' }, c: ['#fff7c9', '#ffd23b', '#ff9a1f'] },
+  mole: { font: 'russo-one', w: 470, h: 330, lines: [['МЕТРО', 124, { skew: -8, tilt: [-1.5, 1, -1, 1, 1.5], grow: [1.06, 1, 1, 1, 1.06], gap: 3 }, 235, 138], ['КРОТА', 124, { skew: -8, tilt: [1.5, -1, 1, -1, -1.5], grow: [1.02, 1, 1.02, 1, 1.02], gap: 7 }, 235, 252]], st: { stroke: 24, edge: '#22103f', side: '#0c8f8a', depth: [0, 16], shine: '#ffffff', id: 'g' }, c: ['#ffffff', '#c9fff4', '#57f0dc'] }
+};
+const out = path.resolve(__dirname, '../img'); fs.mkdirSync(out, { recursive: true });
+for (const [k, g] of Object.entries(GAMES)) { const f = load(`${g.font}-cyrillic-400-normal.woff`); const body = g.lines.map(([t, s, o, cx, y]) => { let r = letters(f, t, s, o, cx, y); const max = g.w - g.st.stroke * 1.6; if (r.W > max) r = letters(f, t, s * max / r.W, o, cx, y); return r.out; }); fs.writeFileSync(`${out}/${k}-title.svg`, svg(g.w, g.h, grad('g', 0, 1, ...g.c), body.map(L => draw(L, g.st)).join(''))); }
