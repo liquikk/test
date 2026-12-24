@@ -30,9 +30,9 @@ for (const r of document.querySelectorAll('[name=c]')) r.onchange = () => $('fc'
 const endpoint = window.PORTFOLIO?.leadEndpoint; let key = crypto.randomUUID();
 async function send(input) {
   const v = validate(input); if (!v.ok) return { status: 'invalid', errors: v.errors }; if (v.robot) return { status: 'ok' };
-  const text = `Хочу ночник «Тихон», цвет ${input.color}`;
+  const text = `Хочу 1 ночник «Тихон», цвет ${input.color}`;
   if (endpoint) { const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, ...v.lead, text }) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return { status: 'ok' }; }
-  sessionStorage.setItem('lumeka-lead', JSON.stringify({ ...v.lead, text, raw: JSON.stringify({ kind: 'заказ', items: [{ product: 'Ночник Тихон', color: input.color, qty: 1 }], name: '', when: '', city: '', company: '', budget: '', summary: 'Заказ с лендинга' }) })); return { status: 'ok' };
+  sessionStorage.setItem('lumeka-lead', JSON.stringify({ ...v.lead, text })); return { status: 'ok' };
 }
 $('form').onsubmit = async e => {
   e.preventDefault(); const f = new FormData(e.target), done = $('done'); let r;

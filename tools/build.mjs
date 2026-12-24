@@ -33,7 +33,7 @@ const home = path.join(root, 'tools/home.html');
 if (fs.existsSync(home)) {
   const data = ready.map(({ slug, title, short, role, cover, thumb, skills, proof }) => ({ slug, title, short, role, cover, thumb, skills, proof }));
   fs.writeFileSync(path.join(root, 'index.html'), fs.readFileSync(home, 'utf8')
-    .replace('<!--HEAD-->', head('Внедрение ИИ и автоматизация: портфолио', 'Автоматизации на n8n, ИИ-агенты, Telegram-боты и лендинги. Каждую работу можно открыть и проверить.', '', 'assets/og.png', ''))
+    .replace('<!--HEAD-->', head('ИИ-агенты, автоматизация и дизайн: портфолио', 'Шесть работ: агент по документам, агент для продаж, разбор счетов и договоров, рекламная кампания, лендинг и презентация. Каждую можно открыть.', '', 'assets/og.png', ''))
     .replace('/*DATA*/[]', JSON.stringify(data)).replaceAll('__V__', ver));
 }
 console.log('собрано:', ready.map(c => c.slug).join(', '));
