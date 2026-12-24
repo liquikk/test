@@ -47,5 +47,5 @@ q('#ba tbody').innerHTML=T.map(k=>`<tr><td>${N[k]}</td><td>${c(a,x=>x.type===k)}
 q('#bad tbody').innerHTML=b.rows.filter(x=>!x.ok).map(x=>`<tr><td>${e(x.q)}</td><td>${e(x.answer)}</td><td>${x.sources.join(', ')||'нет'}</td></tr>`).join('');q('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${e(r.name)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${(r.ms/1000).toFixed(1).replace('.',',')} с</td></tr>`).join('')})()</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../booking/">Запись без накладок</a><p>Мини-приложение в Telegram для записи на занятия. Попробуйте занять одно место с двух телефонов.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../offer/">Предложение из сделки</a><p>Битрикс24 собирает предложение сам, клиент меняет количество и согласует прямо на странице.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
