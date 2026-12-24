@@ -1,6 +1,8 @@
-node_modules/
+*.db
+*.db-*
 *.log
-.DS_Store
-__pycache__/
 *.sqlite
+.DS_Store
 .env
+__pycache__/
+node_modules/

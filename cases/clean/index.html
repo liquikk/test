@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>База без двойников: кейс</title><meta name="description" content="Один клиент записан как «Аня», «Anna Petrova» и «ПЕТРОВА АННА». Программа собирает такие записи в одну, а сомнительные отдаёт человеку с объяснением.">
+<meta property="og:type" content="website"><meta property="og:title" content="База без двойников: кейс"><meta property="og:description" content="Один клиент записан как «Аня», «Anna Petrova» и «ПЕТРОВА АННА». Программа собирает такие записи в одну, а сомнительные отдаёт человеку с объяснением."><meta property="og:url" content="https://liquikk.github.io/test/cases/clean/"><meta property="og:image" content="https://liquikk.github.io/test/cases/clean/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>База без двойников</h1><p class="lead">Один клиент записан как «Аня», «Anna Petrova» и «ПЕТРОВА АННА». Программа собирает такие записи в одну, а сомнительные отдаёт человеку с объяснением.</p><div class="acts"><a class="btn" href="demo/">Посмотреть и решить спорные</a></div></div><dl class="facts"><div><dt>0</dt><dd>разных людей склеено по ошибке</dd></div><div><dt>716 из 774</dt><dd>пар-двойников объединено без человека</dd></div><div><dt>9 секунд</dt><dd>на сто тысяч строк</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Магазин переезжает в CRM. Клиенты записаны в трёх местах: в заказах с сайта, в Telegram и в тетради администратора. Один человек встречается там до четырёх раз, и каждый раз по-своему: «Аня», «Anna Petrova», «ПЕТРОВА АННА».</p>
+<p>Перенести всё как есть нельзя. Клиент получит три одинаковых письма, а просьба больше не писать останется в одной записи из трёх.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Программа на Python приводит телефоны, почту и имена к одному виду, находит записи одного человека и собирает их в строку. Каждое объединение объясняется словами.</p>
+<ul><li><b>Объединяет, только когда уверена.</b> Нужны общий телефон или почта и подходящее имя.</li>
+<li><b>Сомнения отдаёт человеку.</b> Мама и сын с одним телефоном, полные тёзки, новая фамилия: такие пары лежат в отдельном файле с причиной.</li>
+<li><b>Отказ от писем не теряется.</b> Если человек хотя бы раз попросил не писать, в готовой базе стоит «нет».</li>
+<li><b>Ничего не портит.</b> Исходный файл остаётся прежним, журнал показывает, какие строки соединены.</li></ul>
+<div class="tw"><table><thead><tr><th>Что с двойниками в учебной базе</th><th>Пар</th></tr></thead><tbody><tr><td>Объединены сами</td><td>716</td></tr><tr><td>Показаны человеку</td><td>23</td></tr><tr><td>Не найдены: в записях нет ничего общего, кроме имени</td><td>35</td></tr><tr><td><b>Разные люди, склеенные по ошибке</b></td><td><b>0</b></td></tr></tbody></table></div></section>
+<section class="step"><h2>Процесс</h2>
+<p>Чтобы было с чем сверять, отдельная программа собирает базу с известными ответами: 1004 человека, 1560 строк, семьи, тёзки, опечатки. Чистка этих ответов не видит.</p>
+<ul><li><b>Результат зависел от порядка строк.</b> Если перевернуть файл, часть людей объединялась иначе. Запись подходила сразу двоим, и её забирал тот, кто попался первым. Теперь такую запись не получает никто: она уходит в спорные.</li>
+<li><b>Одна пропущенная буква ломала сравнение с латиницей.</b> «Гакина» и Galkina считались разными фамилиями, хотя почта совпадала. Опечатку в одну букву программа теперь прощает.</li>
+<li><b>Телефон магазина мог склеить чужих людей.</b> В тетради у девяти клиентов записан один и тот же номер. Поэтому контакт, который встретился у пяти разных людей, личным не считается.</li></ul>
+<p>Программа, учебная база и проверки сделаны с Claude Code.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2><p>14 из 14 проверок. На пяти новых базах, около 7800 строк, разные люди не склеились ни разу. Сто тысяч строк обрабатываются за 9 секунд.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Базы настоящего магазина. Грязь в учебной придумана, поэтому перед работой с живыми данными правила стоит проверить на сотне строк вручную.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Как запустить на своём файле</span></li><li><a href="clean.py">clean.py</a><span>Вся программа, один файл</span></li><li><a href="make_data.py">make_data.py</a><span>Учебная база с ответами</span></li><li><a href="check.py">check.py</a><span>Сверка с ответами</span></li><li><a href="tests/test_clean.py">test_clean.py</a><span>14 проверок</span></li></ul></section></div>
+<script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
