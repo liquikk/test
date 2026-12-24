@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Замена на смену: кейс</title><meta name="description" content="График смен в Google Таблице с ботом в Telegram. Скрипт спрашивает только тех, кому можно выйти по часам и отдыху, и сам правит таблицу.">
+<meta property="og:type" content="website"><meta property="og:title" content="Замена на смену: кейс"><meta property="og:description" content="График смен в Google Таблице с ботом в Telegram. Скрипт спрашивает только тех, кому можно выйти по часам и отдыху, и сам правит таблицу."><meta property="og:url" content="https://liquikk.github.io/test/cases/shifts/"><meta property="og:image" content="https://liquikk.github.io/test/cases/shifts/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>Замена на смену</h1><p class="lead">График смен в Google Таблице с ботом в Telegram. Скрипт спрашивает только тех, кому можно выйти по часам и отдыху, и сам правит таблицу.</p><div class="acts"><a class="btn" href="demo/">Снять кого-нибудь со смены</a></div></div><dl class="facts"><div><dt>22 из 22</dt><dd>проверок, в том числе два ответа сразу, ночь и молчащий Telegram</dd></div><div><dt>2</dt><dd>файла вставляются в таблицу, сервер не нужен</dd></div><div><dt>20 мин</dt><dd>ждём ответа, потом спрашиваем следующих</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>В семь утра продавец пишет: «Заболела, не выйду». Старший смены открывает график и обзванивает людей по одному. Кто-то вчера закрывал магазин, у кого-то уже сорок часов, кто-то берёт трубку в обед.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>График остаётся в Google Таблице, к которой все привыкли. Человек пишет боту «не смогу», и скрипт сам ищет замену.</p>
+<ol><li><b>Отсеивает.</b> Проверяет часы за неделю, отдых между сменами, выходные подряд, отпуск и точку.</li>
+<li><b>Спрашивает по двое.</b> Начинает с тех, у кого на этой неделе меньше часов. Остальных не беспокоит.</li>
+<li><b>Ждёт 20 минут.</b> Молчат или отказались, спрашивает следующих.</li>
+<li><b>Отдаёт смену первому,</b> кто нажал «Выйду», правит таблицу и отпускает остальных.</li>
+<li><b>Зовёт старшего,</b> если людей нет. В сообщении сразу написано, почему не подходит каждый.</li></ol>
+<figure class="shot"><img src="board.jpg" alt="График двух магазинов, пунктиром отмечена смена без человека" width="1440" height="900" loading="lazy"><figcaption>В демо работает тот же файл, который вставляется в таблицу. Можно снять любого и ответить за остальных.</figcaption></figure>
+<h3>Что учтено заранее</h3>
+<div class="tw"><table><thead><tr><th>Что случилось</th><th>Что делает скрипт</th></tr></thead><tbody>
+<tr><td>Двое нажали «Выйду» одновременно</td><td>Смену получает первый, второму приходит «уже не нужно»</td></tr>
+<tr><td>Пока человек думал, график изменился</td><td>Правила проверяются ещё раз в момент ответа</td></tr>
+<tr><td>Заболел в одиннадцать вечера</td><td>Старшему уходит сообщение без звука, людей спросят в восемь утра</td></tr>
+<tr><td>До смены меньше трёх часов</td><td>Спрашивает всех сразу и тут же пишет старшему</td></tr>
+<tr><td>Сотрудник заблокировал бота</td><td>Вместо него сразу спрошен следующий</td></tr>
+<tr><td>Telegram не отвечает</td><td>Три попытки. Сообщение старшему хранится и уходит позже</td></tr>
+<tr><td>Старший поставил смену руками с нарушением</td><td>Ячейка краснеет, причина лежит в примечании</td></tr></tbody></table></div></section>
+<section class="step"><h2>Процесс</h2>
+<ul><li><b>Правильный график оказался хрупким.</b> Девять человек закрывали все смены и не нарушали ни одного правила. Но заменить заболевшего в понедельник мог только один. С двумя подработчиками вариантов стало четыре. Это видно до первой болезни, если посчитать.</li>
+<li><b>Смены через день не дают нормально отдохнуть.</b> По десять часов в понедельник, среду, пятницу и воскресенье выходит ровно сорок в неделю. Но 42 часов отдыха подряд, которых требует Трудовой кодекс, в такой неделе нет.</li>
+<li><b>Google отвечает Telegram не так, как тот ждёт.</b> Обычный текстовый ответ приходит через переадресацию, и Telegram считает его ошибкой. Поэтому скрипт отвечает страницей, а повторы одного сообщения отбрасывает.</li></ul>
+<p>Скрипт, проверки и доска сделаны с Claude Code. Нейросети внутри нет: кому можно выйти, решают правила из таблицы, и старший может их поменять.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p id="sum"></p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Запуска в настоящей таблице: проверки и демо идут на замене сервисов Google, которая написана для этой работы. Перед сдачей заказчику нужен день на живом графике.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Установка в таблицу по шагам</span></li><li><a href="script/rules.gs">rules.gs</a><span>Правила: кому можно выйти и почему нет</span></li><li><a href="script/bot.gs">bot.gs</a><span>Таблица, бот, расписание</span></li><li><a href="tests/google.mjs">google.mjs</a><span>Замена сервисов Google для проверок</span></li><li><a href="tests/shifts.test.mjs">shifts.test.mjs</a><span>22 проверки</span></li></ul></section></div>
+<script>fetch('tests/report.json').then(r=>r.json()).then(t=>{document.getElementById('sum').textContent=`${t.passed} из ${t.total} проверок проходят. Они запускают тот же код, который вставляется в таблицу.`;document.querySelector('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../invoices/">Счета без перепечатки</a><p>Читает PDF от поставщиков, считает НДС, замечает дубли и подменённые реквизиты. Свой счёт можно проверить прямо в браузере.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
