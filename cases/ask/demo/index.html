@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вопрос к продажам: касса, которая отвечает</title><meta name="description" content="Агент сам пишет запрос к базе магазина, а ответ печатает чеком. Запрос можно поправить и выполнить."><link rel="icon" href="../../../assets/favicon.svg"><link rel="stylesheet" href="demo.css"></head><body>
+<header><a href="../">О работе</a><p>Концепт для вымышленного магазина «Лумека»</p></header>
+<main>
+<section class="till" aria-label="Касса">
+  <div class="vfd" role="status" aria-live="polite"><p id="ask">Выберите вопрос</p><p id="big">0</p></div>
+  <div class="mode" role="radiogroup" aria-label="Версия агента"><span class="lock" aria-hidden="true"><i></i></span><label><input type="radio" name="v" value="v1"><span>Первая версия</span><small id="s1"></small></label><label><input type="radio" name="v" value="v2" checked><span>После доработки</span><small id="s2"></small></label></div>
+  <div class="keys"><div class="groups" id="groups" role="tablist" aria-label="Темы вопросов"></div><div class="qs" id="qs"></div></div>
+</section>
+<section class="printer" aria-label="Чеки"><div class="slot" aria-hidden="true"></div><div class="roll" id="roll"></div></section>
+</main>
+<script src="lib/sql-wasm.js"></script><script type="module" src="demo.mjs"></script></body></html>

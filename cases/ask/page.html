@@ -1,0 +1,28 @@
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Владелец хочет знать, сколько Тихонов продали в ноябре. Ответ лежит в базе, но спросить её умеет только программист. Пока он освободится, вопрос забудут или ответят на глаз.</p>
+<p>Если отдать вопрос языковой модели напрямую, она ответит уверенно и придумает число.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Агент переводит вопрос в запрос к базе. База считает, код проверяет, человек получает чек: ответ, откуда он взят и сам запрос. Числа модель не пишет вообще.</p>
+<div class="chain"><p><b>Модель</b>пишет запрос</p><p><b>База</b>разрешает или запрещает каждый столбец</p><p><b>Код</b>ищет ошибки в смысле</p><p><b>Человек</b>видит ответ и запрос</p></div>
+<h3>Что не даёт агенту навредить</h3>
+<ul><li><b>Только чтение.</b> Изменить или удалить данные нельзя: база открыта без права записи.</li>
+<li><b>Личное закрыто.</b> Телефоны, почта и зарплаты недоступны, как бы хитро ни был написан запрос. Проверяет не поиск по словам, а сама SQLite, до выполнения.</li>
+<li><b>Не зависнет.</b> Запрос дольше двух секунд останавливается, ответ длиннее 200 строк обрезается.</li></ul>
+<h3>Что код замечает за моделью</h3>
+<ul><li>Посчитана выручка, а статус заказа не прочитан. Значит, в сумму попали отменённые.</li>
+<li>Доставка сложена после соединения с товарами. Значит, она посчитана несколько раз.</li>
+<li>Запрос ничего не нашёл. Скорее всего, ошибка в дате или названии.</li></ul>
+<p>Замечание уходит модели, и она исправляет запрос. Попыток три.</p></section>
+<section class="step"><h2>Процесс</h2>
+<p>Сначала написаны 36 вопросов владельца и запрос-эталон к каждому. Ответ засчитан, только если совпали сами числа. Потом та же модель отвечала дважды: в первой версии с одним описанием таблиц, во второй с правилами магазина и проверками.</p>
+<div class="tw"><table id="score"><thead><tr><th>Вопросы</th><th>Первая версия</th><th>После доработки</th></tr></thead><tbody></tbody></table></div>
+<div id="story"></div>
+<p>Агент, база и проверки сделаны с Claude Code. Модель: <span id="model"></span>.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p id="sum"></p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Базы живого магазина: год продаж собрал генератор. На своей базе сначала нужны 20–30 настоящих вопросов с ответами, и только потом доступ для сотрудников.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Запуск, подключение к боту и n8n</span></li><li><a href="core/guard.py">guard.py</a><span>Что разрешено прочитать</span></li><li><a href="core/agent.py">agent.py</a><span>Цикл агента и проверки смысла</span></li><li><a href="core/schema.py">schema.py</a><span>Описание базы и правила магазина</span></li><li><a href="eval/build.py">build.py</a><span>Вопросы и эталоны</span></li><li><a href="tests/test_ask.py">test_ask.py</a><span>21 проверка без модели</span></li></ul></section></div>
+<style>.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:1.4rem 0 1.8rem}.chain p{margin:0;padding:14px 26px 16px 18px;background:var(--panel-2,#c9d8d3);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,14px 50%);line-height:1.3}.chain b{display:block;font:700 1.35rem/1.2 var(--disp)}@media(max-width:760px){.chain{grid-template-columns:1fr;gap:8px}.chain p{clip-path:none;border-radius:8px}}</style>
+<script>const rows=(id,h)=>document.querySelector('#'+id+' tbody').innerHTML=h;Promise.all(['demo/data.json','tests/report.json'].map(f=>fetch(f).then(r=>r.json()))).then(([d,t])=>{const T={'деньги':'Деньги','заказы':'Заказы','товары':'Товары','покупатели':'Покупатели','реклама':'Реклама','ловушка':'Ловушки: таких данных нет или их нельзя показывать'},of=(k,v)=>{const l=d.rows.filter(r=>!r.new&&r.type===k&&r[v]);return l.length?`${l.filter(r=>r[v].ok).length} из ${l.length}`:''};rows('score',Object.keys(T).map(k=>`<tr><td>${T[k]}</td><td>${of(k,'v1')}</td><td>${of(k,'v2')}</td></tr>`).join('')+`<tr><td><b>Всего</b></td><td><b>${d.v1.right} из ${d.v1.total}</b></td><td><b>${d.v2.right} из ${d.v2.total}</b></td></tr>`);document.getElementById('model').textContent=d.model;document.getElementById('sum').textContent=`После доработки агент получил ещё ${d.new.total} вопросов, которых не было при настройке. Верно ${d.new.right}. Код без модели проверен отдельно: ${t.passed} из ${t.total}.`;rows('tests',t.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join(''))})</script>

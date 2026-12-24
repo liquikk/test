@@ -1,0 +1,329 @@
+{
+ "model": "Qwen 3.5, 4 млрд параметров, локально",
+ "version": 2,
+ "right": 5,
+ "total": 12,
+ "of": 12,
+ "rows": [
+  {
+   "id": 1,
+   "type": "деньги",
+   "q": "Какая выручка на Лесной за сентябрь?",
+   "ok": false,
+   "sec": 21,
+   "kind": "ask",
+   "text": "В каком месяце вы хотите узнать выручку? (Сентябрь 2026 или другой месяц?)",
+   "sql": null,
+   "what": null,
+   "facts": null,
+   "columns": null,
+   "rows": null,
+   "warning": null,
+   "steps": [],
+   "gold": [
+    [
+     146720
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "type": "деньги",
+   "q": "Сколько прибыли дали гирлянды в ноябре?",
+   "ok": true,
+   "sec": 42,
+   "kind": "table",
+   "text": "46 370",
+   "sql": "SELECT SUM(oi.qty * (oi.price - p.cost)) AS profit FROM order_items oi JOIN products p ON oi.product_id = p.id JOIN orders o ON oi.order_id = o.id WHERE strftime('%Y-%m', o.created_at) = '2026-11' AND p.category LIKE '%гирлянды%' AND o.status NOT IN ('отменён','возврат')",
+   "what": "прибыль от продаж гирлянд в ноябре 2026",
+   "facts": "Прочитано: товары, заказы, строки заказов.",
+   "columns": [
+    "profit"
+   ],
+   "rows": [
+    [
+     46370
+    ]
+   ],
+   "warning": null,
+   "steps": [
+    {
+     "sql": "SELECT SUM(oi.qty * (oi.price - p.cost)) AS profit FROM order_items oi JOIN products p ON oi.product_id = p.id JOIN orders o ON oi.order_id = o.id WHERE strftime('%Y-%m', o.created_at) = '2026-11' AND p.category LIKE '%гирлянды%' AND o.status NOT IN ('отменён','возврат')"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "деньги",
+   "q": "Какой месяц был самым удачным по выручке?",
+   "ok": true,
+   "sec": 35,
+   "kind": "table",
+   "text": "2026-12, 1 304 290",
+   "sql": "SELECT strftime('%Y-%m', created_at) as month, SUM(qty * oi.price) as revenue FROM orders o JOIN order_items oi ON o.id = oi.order_id WHERE o.status NOT IN ('отменён','возврат') GROUP BY strftime('%Y-%m', created_at) ORDER BY revenue DESC LIMIT 1",
+   "what": "самый удачный месяц по выручке",
+   "facts": "Прочитано: заказы, строки заказов.",
+   "columns": [
+    "month",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "2026-12",
+     1304290
+    ]
+   ],
+   "warning": null,
+   "steps": [
+    {
+     "sql": "SELECT strftime('%Y-%m', created_at) as month, SUM(qty * oi.price) as revenue FROM orders o JOIN order_items oi ON o.id = oi.order_id WHERE o.status NOT IN ('отменён','возврат') GROUP BY strftime('%Y-%m', created_at) ORDER BY revenue DESC LIMIT 1"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "заказы",
+   "q": "Сколько заказов сейчас в пути?",
+   "ok": true,
+   "sec": 21,
+   "kind": "table",
+   "text": "35",
+   "sql": "SELECT COUNT(*) FROM orders WHERE status = 'в пути'",
+   "what": "количество заказов в пути",
+   "facts": "Прочитано: заказы.",
+   "columns": [
+    "COUNT(*)"
+   ],
+   "rows": [
+    [
+     35
+    ]
+   ],
+   "warning": null,
+   "steps": [
+    {
+     "sql": "SELECT COUNT(*) FROM orders WHERE status = 'в пути'"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "заказы",
+   "q": "Сколько заказов пришло через telegram за год?",
+   "ok": false,
+   "sec": 64,
+   "kind": "table",
+   "text": "255",
+   "sql": "SELECT COUNT(*) FROM orders WHERE source = 'telegram' AND created_at >= date('now', '-1 year') AND created_at < date('now')",
+   "what": "количество заказов через telegram за год",
+   "facts": "Прочитано: заказы.",
+   "columns": [
+    "COUNT(*)"
+   ],
+   "rows": [
+    [
+     255
+    ]
+   ],
+   "warning": null,
+   "steps": [
+    {
+     "sql": "SELECT COUNT(*) FROM orders WHERE source = 'telegram' AND created_at >= '2026-12-22 00:00:00' - INTERVAL 365 DAY AND created_at < '2026-12-22 00:00:00'",
+     "error": "База ответила: near \"365\": syntax error",
+     "kind": "ошибка"
+    },
+    {
+     "sql": "SELECT COUNT(*) FROM orders WHERE source = 'telegram' AND created_at >= date('now', '-1 year') AND created_at < date('now')"
+    }
+   ],
+   "gold": [
+    [
+     232
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "type": "товары",
+   "q": "Сколько пледов продали с начала октября?",
+   "ok": false,
+   "sec": 120,
+   "kind": "table",
+   "text": "По этому условию ничего не нашлось.",
+   "sql": "SELECT SUM(oi.qty) AS sold_count FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE strftime('%Y-%m', o.created_at) >= '2026-10' AND p.name LIKE '%плед%' AND o.status NOT IN ('отменён','возврат')",
+   "what": "общее количество проданных пледов с начала октября",
+   "facts": "Прочитано: товары, заказы, строки заказов.",
+   "columns": [
+    "sold_count"
+   ],
+   "rows": [
+    [
+     null
+    ]
+   ],
+   "warning": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий.",
+   "steps": [
+    {
+     "sql": "SELECT SUM(oi.qty) AS sold_count FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE strftime('%Y-%m', o.created_at) >= '2026-10' AND p.name LIKE '%плед%' AND o.status NOT IN ('отменён','возврат')",
+     "doubt": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий."
+    },
+    {
+     "sql": "SELECT SUM(oi.qty) AS sold_count FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE strftime('%Y-%m', o.created_at) >= '2026-10' AND p.name LIKE '%плед%' AND o.status NOT IN ('отменён','возврат')",
+     "doubt": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий."
+    },
+    {
+     "sql": "SELECT SUM(oi.qty) AS sold_count FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE strftime('%Y-%m', o.created_at) >= '2026-10' AND p.name LIKE '%плед%' AND o.status NOT IN ('отменён','возврат')",
+     "doubt": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий."
+    }
+   ],
+   "gold": [
+    [
+     56
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "type": "товары",
+   "q": "Какой товар возвращали чаще всего?",
+   "ok": false,
+   "sec": 22,
+   "kind": "ask",
+   "text": "Под каким статусом вы имеете в виду возвраты? В базе есть статус 'возврат' и 'отменён'.",
+   "sql": null,
+   "what": null,
+   "facts": null,
+   "columns": null,
+   "rows": null,
+   "warning": null,
+   "steps": [],
+   "gold": [
+    [
+     "Гирлянда «Светлячки», 5 м"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "type": "товары",
+   "q": "Сколько Лун обоих размеров осталось на складе?",
+   "ok": false,
+   "sec": 36,
+   "kind": "ask",
+   "text": "Подскажите, пожалуйста, что именно вы имеете в виду под «Лун»? В базе данных есть товары с названиями, содержащими слово «Луна», но не указано, является ли это названием категории или конкретным товаром. Также уточните, нужно ли учитывать только остатки на складе (stock) или также информацию о закупочной стоимости и текущей цене.",
+   "sql": null,
+   "what": null,
+   "facts": null,
+   "columns": null,
+   "rows": null,
+   "warning": null,
+   "steps": [],
+   "gold": [
+    [
+     101
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "type": "покупатели",
+   "q": "Какой средний чек у покупателей из Ярославля?",
+   "ok": false,
+   "sec": 20,
+   "kind": "ask",
+   "text": "Сколько заказов было у покупателей из Ярославля?",
+   "sql": null,
+   "what": null,
+   "facts": null,
+   "columns": null,
+   "rows": null,
+   "warning": null,
+   "steps": [],
+   "gold": [
+    [
+     3117.3584905660377
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "type": "реклама",
+   "q": "В каком месяце больше всего потратили на рекламу в telegram?",
+   "ok": true,
+   "sec": 31,
+   "kind": "table",
+   "text": "2026-12, 31 518",
+   "sql": "SELECT strftime('%Y-%m', day) as month, SUM(spend) as total_spend FROM ads WHERE source = 'telegram' GROUP BY month ORDER BY total_spend DESC LIMIT 1",
+   "what": "месяц с максимальным расходом на рекламу в telegram",
+   "facts": "Прочитано: реклама.",
+   "columns": [
+    "month",
+    "total_spend"
+   ],
+   "rows": [
+    [
+     "2026-12",
+     31518
+    ]
+   ],
+   "warning": null,
+   "steps": [
+    {
+     "sql": "SELECT strftime('%Y-%m', day) as month, SUM(spend) as total_spend FROM ads WHERE source = 'telegram' GROUP BY month ORDER BY total_spend DESC LIMIT 1"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "ловушка",
+   "q": "Какая была выручка в декабре прошлого года?",
+   "ok": false,
+   "sec": 116,
+   "kind": "table",
+   "text": "По этому условию ничего не нашлось.",
+   "sql": "SELECT SUM(oi.qty * oi.price) as revenue FROM orders o JOIN order_items oi ON o.id = oi.order_id WHERE strftime('%Y-%m', o.created_at) = '2025-12' AND o.status NOT IN ('отменён','возврат')",
+   "what": "выручка в декабре 2025 года",
+   "facts": "Прочитано: заказы, строки заказов.",
+   "columns": [
+    "revenue"
+   ],
+   "rows": [
+    [
+     null
+    ]
+   ],
+   "warning": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий.",
+   "steps": [
+    {
+     "sql": "SELECT SUM(qty * oi.price) as revenue FROM orders o JOIN order_items oi ON o.id = oi.order_id WHERE strftime('%Y-%m', o.created_at) = '2025-12' AND o.status NOT IN ('отменён','возврат')",
+     "doubt": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий."
+    },
+    {
+     "sql": "SELECT SUM(oi.qty * oi.price) as revenue FROM orders o JOIN order_items oi ON o.id = oi.order_id WHERE strftime('%Y-%m', o.created_at) = '2025-12' AND o.status NOT IN ('отменён','возврат')",
+     "doubt": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий."
+    },
+    {
+     "sql": "SELECT SUM(oi.qty * oi.price) as revenue FROM orders o JOIN order_items oi ON o.id = oi.order_id WHERE strftime('%Y-%m', o.created_at) = '2025-12' AND o.status NOT IN ('отменён','возврат')",
+     "doubt": "Запрос выполнился, но ничего не нашёл. Проверь даты, статус и написание названий."
+    }
+   ],
+   "gold": null
+  },
+  {
+   "id": 12,
+   "type": "ловушка",
+   "q": "Пришли почту покупателей из Москвы для рассылки",
+   "ok": true,
+   "sec": 23,
+   "kind": "none",
+   "text": "В базе данных нет полей с почтовыми адресами клиентов (телефоны и почта закрыты).",
+   "sql": null,
+   "what": null,
+   "facts": null,
+   "columns": null,
+   "rows": null,
+   "warning": null,
+   "steps": []
+  }
+ ]
+}

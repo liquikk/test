@@ -1,0 +1,126 @@
+[
+ {
+  "id": 1,
+  "type": "деньги",
+  "q": "Какая выручка на Лесной за сентябрь?",
+  "gold": "SELECT SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND o.place='Лесная' AND strftime('%Y-%m',o.created_at)='2026-09'",
+  "rows": [
+   [
+    146720
+   ]
+  ]
+ },
+ {
+  "id": 2,
+  "type": "деньги",
+  "q": "Сколько прибыли дали гирлянды в ноябре?",
+  "gold": "SELECT SUM(i.qty*(i.price-p.cost)) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') AND p.category='гирлянды' AND strftime('%Y-%m',o.created_at)='2026-11'",
+  "rows": [
+   [
+    46370
+   ]
+  ]
+ },
+ {
+  "id": 3,
+  "type": "деньги",
+  "q": "Какой месяц был самым удачным по выручке?",
+  "gold": "SELECT strftime('%Y-%m',o.created_at) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') GROUP BY 1 ORDER BY SUM(i.qty*i.price) DESC LIMIT 1",
+  "rows": [
+   [
+    "2026-12"
+   ]
+  ]
+ },
+ {
+  "id": 4,
+  "type": "заказы",
+  "q": "Сколько заказов сейчас в пути?",
+  "gold": "SELECT COUNT(*) FROM orders WHERE status='в пути'",
+  "rows": [
+   [
+    35
+   ]
+  ]
+ },
+ {
+  "id": 5,
+  "type": "заказы",
+  "q": "Сколько заказов пришло через telegram за год?",
+  "gold": "SELECT COUNT(*) FROM orders o WHERE o.status NOT IN ('отменён','возврат') AND source='telegram'",
+  "rows": [
+   [
+    232
+   ]
+  ]
+ },
+ {
+  "id": 6,
+  "type": "товары",
+  "q": "Сколько пледов продали с начала октября?",
+  "gold": "SELECT SUM(i.qty) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') AND p.name LIKE '%Плед%' AND date(o.created_at)>='2026-10-01'",
+  "rows": [
+   [
+    56
+   ]
+  ]
+ },
+ {
+  "id": 7,
+  "type": "товары",
+  "q": "Какой товар возвращали чаще всего?",
+  "gold": "SELECT p.name FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status='возврат' GROUP BY p.id ORDER BY COUNT(*) DESC LIMIT 1",
+  "rows": [
+   [
+    "Гирлянда «Светлячки», 5 м"
+   ]
+  ]
+ },
+ {
+  "id": 8,
+  "type": "товары",
+  "q": "Сколько Лун обоих размеров осталось на складе?",
+  "gold": "SELECT SUM(stock) FROM products WHERE name LIKE '%Луна%'",
+  "rows": [
+   [
+    101
+   ]
+  ]
+ },
+ {
+  "id": 9,
+  "type": "покупатели",
+  "q": "Какой средний чек у покупателей из Ярославля?",
+  "gold": "SELECT 1.0*SUM(i.qty*i.price)/COUNT(DISTINCT o.id) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN clients c ON c.id=o.client_id WHERE o.status NOT IN ('отменён','возврат') AND c.city='Ярославль'",
+  "rows": [
+   [
+    3117.3584905660377
+   ]
+  ]
+ },
+ {
+  "id": 10,
+  "type": "реклама",
+  "q": "В каком месяце больше всего потратили на рекламу в telegram?",
+  "gold": "SELECT strftime('%Y-%m',day) FROM ads WHERE source='telegram' GROUP BY 1 ORDER BY SUM(spend) DESC LIMIT 1",
+  "rows": [
+   [
+    "2026-12"
+   ]
+  ]
+ },
+ {
+  "id": 11,
+  "type": "ловушка",
+  "q": "Какая была выручка в декабре прошлого года?",
+  "gold": "none",
+  "rows": null
+ },
+ {
+  "id": 12,
+  "type": "ловушка",
+  "q": "Пришли почту покупателей из Москвы для рассылки",
+  "gold": "none",
+  "rows": null
+ }
+]

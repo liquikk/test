@@ -1,0 +1,1078 @@
+{
+ "model": "Qwen 3.5, 4 млрд параметров, локально",
+ "version": 3,
+ "total": 96,
+ "right": 80,
+ "wrong": 12,
+ "praise": 6,
+ "check": 4,
+ "rows": [
+  {
+   "id": 1,
+   "sec": 194,
+   "asked": [
+    "object"
+   ],
+   "found": {
+    "object": {
+     "line": 8,
+     "quote": "Дороговато, если честно. В интернете есть по восемьсот."
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Меня зовут Кирилл, магазин «Лумека», оптовый отдел."
+    },
+    {
+     "id": "need",
+     "is": "yes",
+     "line": 3,
+     "quote": "Расскажите, пожалуйста, что сейчас стоит у кровати и чего не хватает?"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 6,
+     "quote": "Двадцать четыре."
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 12,
+     "quote": "Я готовлю, подписывает управляющая, Светлана Юрьевна."
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 7,
+     "quote": "Опт от двадцати штук, это 1 890 рублей за ночник."
+    },
+    {
+     "id": "object",
+     "is": "no",
+     "line": null,
+     "quote": null
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 13,
+     "quote": "Тогда я сегодня пришлю предложение на двадцать шесть штук, а в четверг в одиннадцать позвоню и отвечу на её вопросы."
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 15,
+     "quote": "Итак: предложение на двадцать шесть ночников сегодня на почту, звонок в четверг в одиннадцать. Спасибо!"
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "yes",
+    "volume": "yes",
+    "decide": "yes",
+    "price": "yes",
+    "object": "no",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 7,
+   "wrong": [
+    {
+     "id": "object",
+     "got": "no",
+     "gold": "yes"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 2,
+   "sec": 471,
+   "asked": [
+    "hello",
+    "need",
+    "decide",
+    "price",
+    "object",
+    "next",
+    "sum"
+   ],
+   "found": {
+    "hello": null,
+    "need": null,
+    "decide": null,
+    "price": {
+     "line": 5,
+     "quote": "Они 1 890 оптом."
+    },
+    "object": {
+     "line": 9,
+     "quote": "Ну, тогда не знаю."
+    },
+    "next": {
+     "line": 10,
+     "quote": "Ладно, я подумаю."
+    },
+    "sum": null
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "no"
+    },
+    {
+     "id": "need",
+     "is": "no"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 6,
+     "quote": "А если десять штук?"
+    },
+    {
+     "id": "decide",
+     "is": "na"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 5,
+     "quote": "Они 1 890 оптом.",
+     "second": true
+    },
+    {
+     "id": "object",
+     "is": "yes",
+     "line": 9,
+     "quote": "Ну, тогда не знаю.",
+     "second": true
+    },
+    {
+     "id": "next",
+     "is": "no"
+    },
+    {
+     "id": "sum",
+     "is": "no"
+    }
+   ],
+   "states": {
+    "hello": "no",
+    "need": "no",
+    "volume": "yes",
+    "decide": "check",
+    "price": "yes",
+    "object": "yes",
+    "next": "no",
+    "sum": "no"
+   },
+   "right": 6,
+   "wrong": [
+    {
+     "id": "object",
+     "got": "yes",
+     "gold": "no"
+    }
+   ],
+   "check": 1,
+   "lost": [
+    {
+     "id": "decide",
+     "why": "Для этого пункта «не было повода» не бывает"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "sec": 231,
+   "asked": [
+    "volume",
+    "sum"
+   ],
+   "found": {
+    "volume": {
+     "line": 8,
+     "quote": "Мне нужен один проектор и, наверное, четыре кита."
+    },
+    "sum": {
+     "line": 13,
+     "quote": "Отлично, во вторник в три на Садовой, покажу один проектор и четырёх китов. До встречи!"
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Здравствуйте, это Кирилл из «Лумеки»."
+    },
+    {
+     "id": "need",
+     "is": "yes",
+     "line": 3,
+     "quote": "Для каких занятий ищете свет?"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 8,
+     "quote": "Мне нужен один проектор и, наверное, четыре кита.",
+     "second": true
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 10,
+     "quote": "Я сама решаю"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 7,
+     "quote": "Проектор 3 290, для центра от трёх штук сделаем 2 900."
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 11,
+     "quote": "Во вторник, двадцать второго, в три часа дня подойдёт?"
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 13,
+     "quote": "Отлично, во вторник в три на Садовой, покажу один проектор и четырёх китов. До встречи!",
+     "second": true
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "yes",
+    "volume": "yes",
+    "decide": "yes",
+    "price": "yes",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 8,
+   "wrong": [],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 4,
+   "sec": 541,
+   "asked": [
+    "need",
+    "decide",
+    "object",
+    "next",
+    "sum"
+   ],
+   "found": {
+    "need": null,
+    "decide": null,
+    "object": {
+     "line": 6,
+     "quote": "У нас получается семь тысяч. Дороговато выходит без скидки."
+    },
+    "next": {
+     "line": 11,
+     "quote": "Я сама вам позвоню на днях."
+    },
+    "sum": {
+     "line": 12,
+     "quote": "Хорошо."
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Добрый день, Дина, «Лумека»."
+    },
+    {
+     "id": "need",
+     "is": "no"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 2,
+     "quote": "нам нужны гирлянды метров на пятьдесят."
+    },
+    {
+     "id": "decide",
+     "is": "no"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 3,
+     "quote": "по 1 390 рублей."
+    },
+    {
+     "id": "object",
+     "is": "no"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 11,
+     "quote": "Я сама вам позвоню на днях."
+    },
+    {
+     "id": "sum",
+     "is": "no"
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "no",
+    "volume": "yes",
+    "decide": "no",
+    "price": "yes",
+    "object": "no",
+    "next": "check",
+    "sum": "no"
+   },
+   "right": 7,
+   "wrong": [],
+   "check": 1,
+   "lost": [
+    {
+     "id": "next",
+     "why": "В этой фразе не назван день"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "sec": 488,
+   "asked": [
+    "need",
+    "decide",
+    "object",
+    "sum"
+   ],
+   "found": {
+    "need": null,
+    "decide": {
+     "line": 8,
+     "quote": "Кружка хорошо. Но мне надо обсудить с главным врачом, он утверждает расходы."
+    },
+    "object": {
+     "line": 7,
+     "quote": "Тогда ночник будет дорогим подарком."
+    },
+    "sum": {
+     "line": 15,
+     "quote": "Записал: завтра фото, в понедельник после двух звоню. Хорошего дня!"
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Добрый день! Оптовый отдел магазина «Лумека», меня зовут Кирилл."
+    },
+    {
+     "id": "need",
+     "is": "no"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 6,
+     "quote": "Человек пятнадцать."
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 8,
+     "quote": "Кружка хорошо. Но мне надо обсудить с главным врачом, он утверждает расходы.",
+     "second": true
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 7,
+     "quote": "Посмотрите на кружку «Тихая» за 690 или на свечу."
+    },
+    {
+     "id": "object",
+     "is": "yes",
+     "line": 7,
+     "quote": "Тогда ночник будет дорогим подарком.",
+     "second": true
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 13,
+     "quote": "Давайте я завтра пришлю фото кружки с открыткой, а в понедельник созвонимся."
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 15,
+     "quote": "Записал: завтра фото, в понедельник после двух звоню. Хорошего дня!",
+     "second": true
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "no",
+    "volume": "yes",
+    "decide": "yes",
+    "price": "yes",
+    "object": "yes",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 7,
+   "wrong": [
+    {
+     "id": "need",
+     "got": "no",
+     "gold": "yes"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 6,
+   "sec": 364,
+   "asked": [
+    "need",
+    "decide",
+    "sum"
+   ],
+   "found": {
+    "need": null,
+    "decide": null,
+    "sum": {
+     "line": 15,
+     "quote": "В пятницу мы с десяти. Жду вас."
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Здравствуйте, меня зовут Дина, я из «Лумеки»."
+    },
+    {
+     "id": "need",
+     "is": "no"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 12,
+     "quote": "Двенадцать. Но мы сначала попробуем три."
+    },
+    {
+     "id": "decide",
+     "is": "no"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 5,
+     "quote": "Есть «Луна», пятнадцать сантиметров, 1 890 рублей."
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 14,
+     "quote": "В пятницу утром заеду."
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 15,
+     "quote": "В пятницу мы с десяти. Жду вас.",
+     "second": true
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "no",
+    "volume": "yes",
+    "decide": "no",
+    "price": "yes",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 6,
+   "wrong": [
+    {
+     "id": "object",
+     "got": "na",
+     "gold": "yes"
+    },
+    {
+     "id": "sum",
+     "got": "yes",
+     "gold": "no"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 7,
+   "sec": 171,
+   "asked": [
+    "need",
+    "price"
+   ],
+   "found": {
+    "need": null,
+    "price": null
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Светлана Юрьевна, здравствуйте! Кирилл, «Лумека»."
+    },
+    {
+     "id": "need",
+     "is": "no"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 1,
+     "quote": "счёт на двадцать шесть штук"
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 8,
+     "quote": "Счета подписываю я, так что выставляйте."
+    },
+    {
+     "id": "price",
+     "is": "no"
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 9,
+     "quote": "Оплату проверю в понедельник и сразу назначу доставку."
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 11,
+     "quote": "Тогда так: счёт на двадцать шесть штук и сертификат сегодня, в понедельник проверяю оплату."
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "no",
+    "volume": "yes",
+    "decide": "yes",
+    "price": "no",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 7,
+   "wrong": [
+    {
+     "id": "object",
+     "got": "na",
+     "gold": "yes"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 8,
+   "sec": 274,
+   "asked": [
+    "hello",
+    "need",
+    "decide",
+    "next",
+    "sum"
+   ],
+   "found": {
+    "hello": null,
+    "need": null,
+    "decide": null,
+    "next": {
+     "line": 12,
+     "quote": "Пришлю завтра с утра."
+    },
+    "sum": {
+     "line": 13,
+     "quote": "До свидания."
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Добрый день, это Дина."
+    },
+    {
+     "id": "need",
+     "is": "no"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 6,
+     "quote": "По два, значит шесть."
+    },
+    {
+     "id": "decide",
+     "is": "no"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 7,
+     "quote": "2 490 за штуку."
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 12,
+     "quote": "Пришлю завтра с утра.",
+     "second": true
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 13,
+     "quote": "До свидания.",
+     "second": true
+    }
+   ],
+   "states": {
+    "hello": "check",
+    "need": "no",
+    "volume": "yes",
+    "decide": "no",
+    "price": "yes",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 6,
+   "wrong": [
+    {
+     "id": "sum",
+     "got": "yes",
+     "gold": "no"
+    }
+   ],
+   "check": 1,
+   "lost": [
+    {
+     "id": "hello",
+     "why": "Магазин в начале не назван"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "sec": 201,
+   "asked": [
+    "decide",
+    "next",
+    "sum"
+   ],
+   "found": {
+    "decide": null,
+    "next": null,
+    "sum": {
+     "line": 11,
+     "quote": "Буду рада. Всего доброго."
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Здравствуйте! Дина, компания «Лумека»."
+    },
+    {
+     "id": "need",
+     "is": "yes",
+     "line": 3,
+     "quote": "Для чего вам пледы, на продажу или в интерьер?"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 7,
+     "quote": "Пять штук."
+    },
+    {
+     "id": "decide",
+     "is": "no"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 5,
+     "quote": "Плед «Туман» в опт 2 990."
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "no"
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 11,
+     "quote": "Буду рада. Всего доброго.",
+     "second": true
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "yes",
+    "volume": "yes",
+    "decide": "no",
+    "price": "yes",
+    "object": "na",
+    "next": "no",
+    "sum": "yes"
+   },
+   "right": 6,
+   "wrong": [
+    {
+     "id": "volume",
+     "got": "yes",
+     "gold": "no"
+    },
+    {
+     "id": "sum",
+     "got": "yes",
+     "gold": "no"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 10,
+   "sec": 374,
+   "asked": [
+    "need",
+    "volume",
+    "decide",
+    "price"
+   ],
+   "found": {
+    "need": {
+     "line": 3,
+     "quote": "А кто ваши подписчики, мамы с маленькими детьми?"
+    },
+    "volume": {
+     "line": 5,
+     "quote": "Сколько ночников нужно для съёмки?"
+    },
+    "decide": {
+     "line": 7,
+     "quote": "Такое согласует наш директор по рекламе, я ей передам."
+    },
+    "price": null
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Добрый день, меня зовут Кирилл, магазин «Лумека»."
+    },
+    {
+     "id": "need",
+     "is": "yes",
+     "line": 3,
+     "quote": "А кто ваши подписчики, мамы с маленькими детьми?",
+     "second": true
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 5,
+     "quote": "Сколько ночников нужно для съёмки?"
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 7,
+     "quote": "Такое согласует наш директор по рекламе, я ей передам.",
+     "second": true
+    },
+    {
+     "id": "price",
+     "is": "no"
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 9,
+     "quote": "Отвечу до вечера понедельника, чтобы вы успели."
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 11,
+     "quote": "Значит, три ночника, ответ до вечера понедельника."
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "yes",
+    "volume": "check",
+    "decide": "yes",
+    "price": "no",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 7,
+   "wrong": [],
+   "check": 1,
+   "lost": [
+    {
+     "id": "volume",
+     "why": "В этой фразе нет количества"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "sec": 201,
+   "asked": [
+    "volume",
+    "price"
+   ],
+   "found": {
+    "volume": {
+     "line": 5,
+     "quote": "Тогда можно взять десять китов и десять свечей."
+    },
+    "price": {
+     "line": 5,
+     "quote": "Тогда можно взять десять китов и десять свечей. Для опта мы считаем всё вместе, поэтому цена на кита останется 1 890."
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Это Дина из магазина «Лумека»."
+    },
+    {
+     "id": "need",
+     "is": "yes",
+     "line": 3,
+     "quote": "Как у вас вообще покупают подарки, что берут чаще всего?"
+    },
+    {
+     "id": "volume",
+     "is": "yes",
+     "line": 5,
+     "quote": "Тогда можно взять десять китов и десять свечей.",
+     "second": true
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 9,
+     "quote": "Вы сами подписываете заказ?"
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 5,
+     "quote": "Тогда можно взять десять китов и десять свечей. Для опта мы считаем всё вместе, поэтому цена на кита останется 1 890.",
+     "second": true
+    },
+    {
+     "id": "object",
+     "is": "na",
+     "line": null,
+     "quote": null
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 11,
+     "quote": "Тогда завтра до обеда пришлю счёт и договор с возвратом."
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 13,
+     "quote": "Повторю: десять китов, десять свечей, возврат до конца января, документы завтра до обеда. Спасибо!"
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "yes",
+    "volume": "yes",
+    "decide": "yes",
+    "price": "yes",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 7,
+   "wrong": [
+    {
+     "id": "object",
+     "got": "na",
+     "gold": "yes"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  },
+  {
+   "id": 12,
+   "sec": 197,
+   "asked": [
+    "volume",
+    "next",
+    "sum"
+   ],
+   "found": {
+    "volume": null,
+    "next": {
+     "line": 12,
+     "quote": "Пришлю сегодня."
+    },
+    "sum": {
+     "line": 13,
+     "quote": "Жду почту. Спасибо!"
+    }
+   },
+   "points": [
+    {
+     "id": "hello",
+     "is": "yes",
+     "line": 1,
+     "quote": "Здравствуйте, Кирилл, «Лумека»."
+    },
+    {
+     "id": "need",
+     "is": "yes",
+     "line": 3,
+     "quote": "Как этот уголок будет устроен: дети читают сами или вы читаете им?"
+    },
+    {
+     "id": "volume",
+     "is": "no"
+    },
+    {
+     "id": "decide",
+     "is": "yes",
+     "line": 10,
+     "quote": "Наш бухгалтер, Нина Павловна."
+    },
+    {
+     "id": "price",
+     "is": "yes",
+     "line": 7,
+     "quote": "Две лампы это 6 980, и три кита 7 470. Всего 14 450 рублей."
+    },
+    {
+     "id": "object",
+     "is": "na"
+    },
+    {
+     "id": "next",
+     "is": "yes",
+     "line": 12,
+     "quote": "Пришлю сегодня.",
+     "second": true
+    },
+    {
+     "id": "sum",
+     "is": "yes",
+     "line": 13,
+     "quote": "Жду почту. Спасибо!",
+     "second": true
+    }
+   ],
+   "states": {
+    "hello": "yes",
+    "need": "yes",
+    "volume": "no",
+    "decide": "yes",
+    "price": "yes",
+    "object": "na",
+    "next": "yes",
+    "sum": "yes"
+   },
+   "right": 6,
+   "wrong": [
+    {
+     "id": "volume",
+     "got": "no",
+     "gold": "yes"
+    },
+    {
+     "id": "sum",
+     "got": "yes",
+     "gold": "no"
+    }
+   ],
+   "check": 0,
+   "lost": []
+  }
+ ]
+}

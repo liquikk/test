@@ -1,0 +1,4 @@
+// Собирает данные страницы: разговоры, ответы модели и ручные оценки. node demo/export.mjs
+import fs from 'node:fs'; import { parseFile } from '../core/calls.mjs';
+const here = new URL('.', import.meta.url).pathname, C = parseFile(fs.readFileSync(here + '../data/calls.txt', 'utf8')), load = v => { const f = `${here}../tests/result-v${v}.json`; return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : null; }, a = load(1), b = load(2), sum = r => r && { total: r.total, right: r.right, wrong: r.wrong, praise: r.praise, check: r.check };
+fs.writeFileSync(here + 'data.json', JSON.stringify({ model: b?.model, v1: sum(a), v2: sum(b), calls: C.map(c => ({ ...c, points: b?.rows.find(r => r.id === c.id)?.points ?? null, sec: b?.rows.find(r => r.id === c.id)?.sec, v1: a?.rows.find(r => r.id === c.id)?.states ?? null })) })); console.log(sum(a), sum(b));

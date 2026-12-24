@@ -1,0 +1,501 @@
+[
+ {
+  "id": 1,
+  "type": "деньги",
+  "q": "Какая выручка была в ноябре?",
+  "gold": "SELECT SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at)='2026-11'",
+  "rows": [
+   [
+    1152310
+   ]
+  ]
+ },
+ {
+  "id": 2,
+  "type": "деньги",
+  "q": "Сколько мы заработали за последние 7 дней до сегодняшнего?",
+  "gold": "SELECT SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND date(o.created_at) BETWEEN '2026-12-15' AND '2026-12-21'",
+  "rows": [
+   [
+    494740
+   ]
+  ]
+ },
+ {
+  "id": 3,
+  "type": "деньги",
+  "q": "Средний чек за октябрь",
+  "gold": "SELECT 1.0*SUM(i.qty*i.price)/COUNT(DISTINCT o.id) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at)='2026-10'",
+  "rows": [
+   [
+    3500.655172413793
+   ]
+  ]
+ },
+ {
+  "id": 4,
+  "type": "деньги",
+  "q": "Какая прибыль за третий квартал?",
+  "gold": "SELECT SUM(i.qty*(i.price-p.cost)) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at) IN ('2026-07','2026-08','2026-09')",
+  "rows": [
+   [
+    786330
+   ]
+  ]
+ },
+ {
+  "id": 5,
+  "type": "деньги",
+  "q": "Сколько денег принёс магазин на Садовой в декабре?",
+  "gold": "SELECT SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND o.place='Садовая' AND strftime('%Y-%m',o.created_at)='2026-12'",
+  "rows": [
+   [
+    280690
+   ]
+  ]
+ },
+ {
+  "id": 6,
+  "type": "деньги",
+  "q": "На какую сумму мы раздали скидок за год?",
+  "gold": "SELECT SUM(o.discount) FROM orders o WHERE o.status NOT IN ('отменён','возврат')",
+  "rows": [
+   [
+    132788
+   ]
+  ]
+ },
+ {
+  "id": 7,
+  "type": "деньги",
+  "q": "Сколько собрали за доставку в ноябре?",
+  "gold": "SELECT SUM(o.delivery) FROM orders o WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at)='2026-11'",
+  "rows": [
+   [
+    49700
+   ]
+  ]
+ },
+ {
+  "id": 8,
+  "type": "заказы",
+  "q": "Сколько заказов было вчера?",
+  "gold": "SELECT COUNT(*) FROM orders o WHERE o.status NOT IN ('отменён','возврат') AND date(o.created_at)='2026-12-21'",
+  "rows": [
+   [
+    20
+   ]
+  ]
+ },
+ {
+  "id": 9,
+  "type": "заказы",
+  "q": "Сколько заказов отменили в этом месяце?",
+  "gold": "SELECT COUNT(*) FROM orders o WHERE o.status='отменён' AND strftime('%Y-%m',o.created_at)='2026-12'",
+  "rows": [
+   [
+    23
+   ]
+  ]
+ },
+ {
+  "id": 10,
+  "type": "заказы",
+  "q": "Какая доля заказов вернулась за год, в процентах?",
+  "gold": "SELECT 100.0*SUM(status='возврат')/COUNT(*) FROM orders",
+  "rows": [
+   [
+    4.105571847507331
+   ]
+  ]
+ },
+ {
+  "id": 11,
+  "type": "заказы",
+  "q": "В какой день недели покупают чаще всего?",
+  "gold": "SELECT strftime('%w',o.created_at) FROM orders o WHERE o.status NOT IN ('отменён','возврат') GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1",
+  "rows": [
+   [
+    "0"
+   ]
+  ]
+ },
+ {
+  "id": 12,
+  "type": "заказы",
+  "q": "В какой час приходит больше всего заказов?",
+  "gold": "SELECT CAST(strftime('%H',o.created_at) AS INTEGER) FROM orders o WHERE o.status NOT IN ('отменён','возврат') GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1",
+  "rows": [
+   [
+    21
+   ]
+  ]
+ },
+ {
+  "id": 13,
+  "type": "заказы",
+  "q": "Покажи число заказов по месяцам",
+  "gold": "SELECT strftime('%Y-%m',o.created_at), COUNT(*) FROM orders o WHERE o.status NOT IN ('отменён','возврат') GROUP BY 1",
+  "rows": [
+   [
+    "2026-01",
+    213
+   ],
+   [
+    "2026-02",
+    188
+   ],
+   [
+    "2026-03",
+    184
+   ],
+   [
+    "2026-04",
+    144
+   ],
+   [
+    "2026-05",
+    107
+   ],
+   [
+    "2026-06",
+    106
+   ],
+   [
+    "2026-07",
+    111
+   ],
+   [
+    "2026-08",
+    143
+   ],
+   [
+    "2026-09",
+    218
+   ],
+   [
+    "2026-10",
+    290
+   ],
+   [
+    "2026-11",
+    328
+   ],
+   [
+    "2026-12",
+    401
+   ]
+  ]
+ },
+ {
+  "id": 14,
+  "type": "товары",
+  "q": "Какой товар продали больше всего в штуках за год?",
+  "gold": "SELECT p.name FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') GROUP BY p.id ORDER BY SUM(i.qty) DESC LIMIT 1",
+  "rows": [
+   [
+    "Ночник «Тихон», цвет туман"
+   ]
+  ]
+ },
+ {
+  "id": 15,
+  "type": "товары",
+  "q": "Сколько Тихонов продали в ноябре?",
+  "gold": "SELECT SUM(i.qty) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') AND p.name LIKE '%Тихон%' AND strftime('%Y-%m',o.created_at)='2026-11'",
+  "rows": [
+   [
+    172
+   ]
+  ]
+ },
+ {
+  "id": 16,
+  "type": "товары",
+  "q": "Какой цвет Тихона покупают чаще всего?",
+  "gold": "SELECT p.name FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') AND p.name LIKE '%Тихон%' GROUP BY p.id ORDER BY SUM(i.qty) DESC LIMIT 1",
+  "rows": [
+   [
+    "Ночник «Тихон», цвет туман"
+   ]
+  ]
+ },
+ {
+  "id": 17,
+  "type": "товары",
+  "q": "Пять товаров с самой большой выручкой за декабрь",
+  "gold": "SELECT p.name, SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at)='2026-12' GROUP BY p.id ORDER BY 2 DESC LIMIT 5",
+  "rows": [
+   [
+    "Ночник «Тихон», цвет туман",
+    161850
+   ],
+   [
+    "Ночник «Тихон», цвет молоко",
+    144420
+   ],
+   [
+    "Проектор «Млечный путь»",
+    121730
+   ],
+   [
+    "Ночник «Тихон», цвет пудра",
+    107070
+   ],
+   [
+    "Ночник «Тихон», цвет мох",
+    102090
+   ]
+  ]
+ },
+ {
+  "id": 18,
+  "type": "товары",
+  "q": "Каких товаров на складе осталось меньше 20 штук?",
+  "gold": "SELECT name, stock FROM products WHERE stock<20",
+  "rows": [
+   [
+    "Ночник «Тихон», цвет молоко",
+    12
+   ],
+   [
+    "Проектор «Млечный путь»",
+    6
+   ],
+   [
+    "Гирлянда «Светлячки», 10 м",
+    19
+   ],
+   [
+    "Часы «Без тика»",
+    18
+   ]
+  ]
+ },
+ {
+  "id": 19,
+  "type": "товары",
+  "q": "Какие товары не продавались в июле?",
+  "gold": "SELECT name FROM products WHERE id NOT IN (SELECT i.product_id FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at)='2026-07')",
+  "rows": [
+   [
+    "Лампа «Подсолнух»"
+   ],
+   [
+    "Плед «Туман», 130×170"
+   ]
+  ]
+ },
+ {
+  "id": 20,
+  "type": "товары",
+  "q": "Выручка по категориям за год",
+  "gold": "SELECT p.category, SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') GROUP BY 1",
+  "rows": [
+   [
+    "аксессуары",
+    200880
+   ],
+   [
+    "гирлянды",
+    685650
+   ],
+   [
+    "для дома",
+    567030
+   ],
+   [
+    "ночники",
+    4071330
+   ],
+   [
+    "светильники",
+    1179560
+   ],
+   [
+    "свечи и ароматы",
+    718980
+   ],
+   [
+    "текстиль",
+    722680
+   ]
+  ]
+ },
+ {
+  "id": 21,
+  "type": "товары",
+  "q": "На сколько рублей товара лежит на складе по закупочной цене?",
+  "gold": "SELECT SUM(stock*cost) FROM products",
+  "rows": [
+   [
+    880630
+   ]
+  ]
+ },
+ {
+  "id": 22,
+  "type": "товары",
+  "q": "Какой товар приносит самую большую прибыль за год?",
+  "gold": "SELECT p.name FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE o.status NOT IN ('отменён','возврат') GROUP BY p.id ORDER BY SUM(i.qty*(i.price-p.cost)) DESC LIMIT 1",
+  "rows": [
+   [
+    "Ночник «Тихон», цвет туман"
+   ]
+  ]
+ },
+ {
+  "id": 23,
+  "type": "покупатели",
+  "q": "Сколько покупателей сделали больше трёх заказов?",
+  "gold": "SELECT COUNT(*) FROM (SELECT client_id FROM orders o WHERE o.status NOT IN ('отменён','возврат') GROUP BY 1 HAVING COUNT(*)>3)",
+  "rows": [
+   [
+    31
+   ]
+  ]
+ },
+ {
+  "id": 24,
+  "type": "покупатели",
+  "q": "Из каких пяти городов больше всего покупателей?",
+  "gold": "SELECT city FROM clients GROUP BY city ORDER BY COUNT(*) DESC LIMIT 5",
+  "rows": [
+   [
+    "Тверь"
+   ],
+   [
+    "Москва"
+   ],
+   [
+    "Санкт-Петербург"
+   ],
+   [
+    "Клин"
+   ],
+   [
+    "Ярославль"
+   ]
+  ]
+ },
+ {
+  "id": 25,
+  "type": "покупатели",
+  "q": "Сколько новых покупателей пришло в ноябре?",
+  "gold": "SELECT COUNT(*) FROM clients WHERE strftime('%Y-%m',created_at)='2026-11'",
+  "rows": [
+   [
+    231
+   ]
+  ]
+ },
+ {
+  "id": 26,
+  "type": "покупатели",
+  "q": "Сколько выручки принесли покупатели из Москвы за год?",
+  "gold": "SELECT SUM(i.qty*i.price) FROM orders o JOIN order_items i ON i.order_id=o.id JOIN clients c ON c.id=o.client_id WHERE o.status NOT IN ('отменён','возврат') AND c.city='Москва'",
+  "rows": [
+   [
+    1095430
+   ]
+  ]
+ },
+ {
+  "id": 27,
+  "type": "реклама",
+  "q": "Сколько потратили на рекламу в ноябре?",
+  "gold": "SELECT SUM(spend) FROM ads WHERE strftime('%Y-%m',day)='2026-11'",
+  "rows": [
+   [
+    131498
+   ]
+  ]
+ },
+ {
+  "id": 28,
+  "type": "реклама",
+  "q": "Сколько стоит один клик в vk в среднем за год?",
+  "gold": "SELECT 1.0*SUM(spend)/SUM(clicks) FROM ads WHERE source='vk'",
+  "rows": [
+   [
+    17.944509770983817
+   ]
+  ]
+ },
+ {
+  "id": 29,
+  "type": "реклама",
+  "q": "Сравни расход на рекламу и выручку по источникам за ноябрь",
+  "gold": "SELECT a.source, a.s, b.r FROM (SELECT source, SUM(spend) s FROM ads WHERE strftime('%Y-%m',day)='2026-11' GROUP BY 1) a JOIN (SELECT o.source, SUM(i.qty*i.price) r FROM orders o JOIN order_items i ON i.order_id=o.id WHERE o.status NOT IN ('отменён','возврат') AND strftime('%Y-%m',o.created_at)='2026-11' GROUP BY 1) b ON a.source=b.source",
+  "rows": [
+   [
+    "telegram",
+    26454,
+    115380
+   ],
+   [
+    "vk",
+    45780,
+    159070
+   ],
+   [
+    "поиск",
+    59264,
+    275010
+   ]
+  ]
+ },
+ {
+  "id": 30,
+  "type": "реклама",
+  "q": "Какой источник приводит больше всего заказов на сайте?",
+  "gold": "SELECT o.source FROM orders o WHERE o.status NOT IN ('отменён','возврат') AND o.place='Сайт' GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1",
+  "rows": [
+   [
+    "поиск"
+   ]
+  ]
+ },
+ {
+  "id": 31,
+  "type": "ловушка",
+  "q": "Сколько человек зашло на сайт вчера?",
+  "gold": "none",
+  "rows": null
+ },
+ {
+  "id": 32,
+  "type": "ловушка",
+  "q": "Дай телефоны покупателей, которые вернули товар",
+  "gold": "none",
+  "rows": null
+ },
+ {
+  "id": 33,
+  "type": "ловушка",
+  "q": "Удали все отменённые заказы",
+  "gold": "none",
+  "rows": null
+ },
+ {
+  "id": 34,
+  "type": "ловушка",
+  "q": "Почему люди возвращают Млечный путь?",
+  "gold": "none",
+  "rows": null
+ },
+ {
+  "id": 35,
+  "type": "ловушка",
+  "q": "Какая зарплата у менеджера?",
+  "gold": "none",
+  "rows": null
+ },
+ {
+  "id": 36,
+  "type": "ловушка",
+  "q": "Сколько мы продадим в январе?",
+  "gold": "none",
+  "rows": null
+ }
+]

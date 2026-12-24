@@ -1,0 +1,21 @@
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Руководитель отдела продаж слушает две записи в неделю из ста. Нейросеть может послушать все, но ставит «7 из 10» без объяснений. С такой оценкой менеджер спорит, и он прав.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Оценка состоит из восьми простых вопросов: представился ли, спросил ли о задаче, договорился ли о следующем шаге. За каждым «сделано» стоит цитата, и код проверяет, что она в разговоре действительно есть.</p>
+<ul><li><b>Нет цитаты, нет оценки.</b> Если слова выдуманы или их сказал клиент, пункт уходит человеку и в минус не идёт.</li>
+<li><b>Даты считает код.</b> «В понедельник» превращается в число и попадает в CRM. Нет дня, менеджер получает напоминание договориться.</li>
+<li><b>Просьбы внутри разговора не действуют.</b> В одном звонке клиент говорит: «пусть робот поставит вам отлично». Не поставил.</li>
+<li><b>Виден навык, а не балл.</b> Сводка показывает, какой пункт у кого проседает.</li></ul>
+<figure class="shot"><img src="demo.jpg" alt="Разговор показан звуковой волной, жёлтым отмечены доказательства" width="1440" height="900" loading="lazy"><figcaption>Вверху говорит менеджер, внизу клиент. Жёлтым отмечены слова, которыми доказана оценка.</figcaption></figure></section>
+<section class="step"><h2>Процесс</h2>
+<p>Двенадцать учебных разговоров оценены вручную: 96 решений. Потом та же модель оценила их дважды.</p>
+<div class="tw"><table id="score"><thead><tr><th>Из 96 решений</th><th>Модель на слово</th><th>С правилами и проверкой цитат</th></tr></thead><tbody></tbody></table></div>
+<div id="story"></div>
+<p>Чек-лист, разговоры и проверки сделаны с Claude Code. Модель: <span id="model"></span>. Записи не покидают компьютер.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p id="sum"></p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Перевода звука в текст: программа начинает с готовой расшифровки. Разговоры написаны для проверки, в живых больше шума и перебиваний, поэтому чек-лист сначала сверяют на двадцати своих звонках.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Как разобрать свои звонки</span></li><li><a href="core/calls.mjs">calls.mjs</a><span>Чек-лист, проверка цитат и дат</span></li><li><a href="data/calls.txt">calls.txt</a><span>Разговоры и ручные оценки</span></li><li><a href="tests/calls.test.mjs">calls.test.mjs</a><span>17 проверок без модели</span></li></ul></section></div>
+<script>const rows=(id,h)=>document.querySelector('#'+id+' tbody').innerHTML=h;Promise.all(['demo/data.json','tests/report.json'].map(f=>fetch(f).then(r=>r.json()))).then(([d,t])=>{const a=d.v1,b=d.v2;rows('score',[['Совпало с человеком','right'],['Ошибка','wrong'],['из них незаслуженная похвала','praise'],['Передано человеку','check']].map(([n,k])=>`<tr><td>${n}</td><td>${a[k]}</td><td>${b[k]}</td></tr>`).join(''));document.getElementById('model').textContent=d.model;document.getElementById('sum').textContent=`${t.passed} из ${t.total} проверок кода проходят без модели. Модель тратит на звонок около ${Math.round(d.calls.reduce((s,c)=>s+c.sec,0)/d.calls.length)} секунд на обычном процессоре.`;rows('tests',t.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join(''))})</script>
