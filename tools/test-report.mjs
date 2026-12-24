@@ -1,13 +1,4 @@
-// Репортёр node:test: печатает результат и сохраняет его в JSON (путь в TEST_REPORT) для страницы кейса
-import fs from 'node:fs';
-export default async function* (src) {
-  const rows = [];
-  for await (const e of src) {
-    if ((e.type === 'test:pass' || e.type === 'test:fail') && e.data.nesting === 0 && !/\.mjs$/.test(e.data.name)) {
-      const ok = e.type === 'test:pass'; rows.push({ name: e.data.name, ok, ms: Math.round(e.data.details.duration_ms) });
-      yield `${ok ? 'ПРОШЁЛ ' : 'УПАЛ   '} ${e.data.name} (${Math.round(e.data.details.duration_ms)} мс)\n`; if (!ok) yield String(e.data.details.error?.cause?.stack ?? e.data.details.error) + '\n';
-    }
-  }
-  const ok = rows.filter(r => r.ok).length; yield `\nИтого: ${ok} из ${rows.length}\n`;
-  if (process.env.TEST_REPORT) fs.writeFileSync(process.env.TEST_REPORT, JSON.stringify({ date: new Date().toISOString().slice(0, 10), passed: ok, total: rows.length, rows }, null, 1));
-}
+// Прогоняет проверки кейса и записывает их список для страницы: node tools/test-report.mjs documents
+import fs from 'node:fs'; import { spawnSync } from 'node:child_process'; const c = process.argv[2], d = new URL(`../cases/${c}/tests/`, import.meta.url).pathname;
+const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...fs.readdirSync(d).filter(f => f.endsWith('.test.mjs')).map(f => d + f)], { encoding: 'utf8' }), rows = [...r.stdout.matchAll(/^\s*(not )?ok \d+ - (.+)$/gm)].filter(m => !/\.mjs$/.test(m[2])).map(m => ({ name: m[2].replace(/\\(.)/g, '$1').replace(/ # .*$/, ''), ok: !m[1] }));
+fs.writeFileSync(d + 'report.json', JSON.stringify({ rows }, null, 1)); console.log(`${rows.filter(x => x.ok).length} из ${rows.length}`);

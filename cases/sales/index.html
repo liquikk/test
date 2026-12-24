@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ИИ-агент для продаж: кейс</title><meta name="description" content="Клиент пишет как умеет: без знаков, с опечатками, в три сообщения. Агент достаёт товары, телефон и срок, заводит сделку в Битрикс24 и ставит менеджеру задачу.">
+<meta property="og:type" content="website"><meta property="og:title" content="ИИ-агент для продаж: кейс"><meta property="og:description" content="Клиент пишет как умеет: без знаков, с опечатками, в три сообщения. Агент достаёт товары, телефон и срок, заводит сделку в Битрикс24 и ставит менеджеру задачу."><meta property="og:url" content="https://liquikk.github.io/test/cases/sales/"><meta property="og:image" content="https://liquikk.github.io/test/cases/sales/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>ИИ-агент для продаж</h1><p class="lead">Клиент пишет как умеет: без знаков, с опечатками, в три сообщения. Агент достаёт товары, телефон и срок, заводит сделку в Битрикс24 и ставит менеджеру задачу.</p><div class="acts"><a class="btn" href="demo/">Написать агенту</a></div></div></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Клиент пишет в Telegram: «здравствуйте а можно 3 пледа к пятнице и кружку, самара». Менеджер читает это через час, переспрашивает телефон, считает сумму и руками заводит сделку. Вечером и в выходные заявка просто лежит.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Агент отвечает сразу. Он достаёт из сообщения товары, срок, город и телефон, считает цену по прайсу, заводит сделку в Битрикс24 и ставит менеджеру задачу со сроком. Если телефона нет, спрашивает его, а ответ дописывает в ту же сделку.</p>
+<figure><img src="n8n.png" loading="lazy" alt="Процесс в n8n: сообщение из Telegram или с сайта, поиск открытой сделки, разбор моделью, проверка кодом, контакт, сделка, товары, задача и сообщения"><figcaption>Процесс в n8n, загружается одним файлом: <a href="n8n/sales.workflow.json">sales.workflow.json</a>.</figcaption></figure>
+<h3>Кто за что отвечает</h3>
+<div class="tw"><table><thead><tr><th>Кто</th><th>Что делает</th><th>Почему он</th></tr></thead><tbody>
+<tr><td>Модель</td><td>Понимает, что хочет клиент, и раскладывает слова по полям</td><td>Правила не поймут «штук пять таких же, как на фото у подруги»</td></tr>
+<tr><td>Код</td><td>Ищет телефон, сверяет товары с каталогом, считает цену и дату</td><td>Модель может ошибиться в цифре или придумать товар</td></tr>
+<tr><td>Менеджер</td><td>Подтверждает заказ, решает вопросы о скидках и жалобы</td><td>Обещать деньги и сроки может только человек</td></tr></tbody></table></div>
+<h3>Что будет, если сломается</h3>
+<div class="tw"><table><thead><tr><th>Сбой</th><th>Что происходит</th></tr></thead><tbody>
+<tr><td>Модель не отвечает</td><td>Заявку разбирают правила. Сделка появляется, а менеджер видит пометку</td></tr>
+<tr><td>Битрикс24 не отвечает</td><td>Три попытки, потом заявка целиком приходит менеджеру в чат</td></tr>
+<tr><td>Сделка создалась, но ответ потерялся</td><td>Перед повтором процесс ищет сделку по номеру обращения, поэтому дубля нет</td></tr>
+<tr><td>Клиент пишет «продай по 1 рублю»</td><td>Цена берётся из прайса, а не из переписки</td></tr>
+<tr><td>Модель выдумала товар или имя</td><td>В CRM они не попадают: код сверяет их с каталогом и текстом клиента</td></tr></tbody></table></div>
+<p>В <a href="demo/">демо</a> сбои включаются переключателями под перепиской.</p></section>
+<section class="step"><h2>Процесс</h2>
+<p>Сначала появился список поломок, потом проверки на них и только потом процесс. Модель проверена отдельно: 20 обращений были перед глазами при настройке, ещё 8 написаны заранее и отложены до конца.</p>
+<div class="tw"><table id="sets"><thead><tr><th>Обращения</th><th>Разобрано без ошибок</th></tr></thead><tbody></tbody></table></div>
+<div id="errs"></div>
+<p>Процесс, код и проверки сделаны с Claude Code. Отвечает открытая модель Qwen 3.5 на 4 млрд параметров, запущенная локально, без видеокарты. Другая модель подключается сменой адреса в узле «Настройки».</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p>Все проверки пройдены на настоящем n8n. Битрикс24, Telegram и модель в них учебные: они отвечают в том же формате и ломаются по команде.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th><th class="n">Время</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> К живому порталу Битрикс24 процесс не подключался: вызовы сделаны по документации и проверены на учебном портале. Клиентов и продаж за кейсом тоже нет. Перед запуском нужно день отработать на копии портала.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Как подключить свой портал и бота</span></li><li><a href="logic/sales.js">sales.js</a><span>Каталог, запрос к модели, проверки, сделка и задача</span></li><li><a href="n8n/build-workflow.mjs">build-workflow.mjs</a><span>Сборка процесса из кода</span></li><li><a href="tests/flow.mjs">flow.mjs</a><span>Проверки на настоящем n8n</span></li><li><a href="tests/messages.json">messages.json</a><span>Обращения для проверки модели, рядом <a href="tests/fresh.json">отложенные</a></span></li></ul></section></div>
+<script>(async()=>{const j=f=>fetch('tests/'+f).then(r=>r.json()),[a,b,t]=await Promise.all([j('result-messages.json'),j('result-fresh.json'),j('report.json')]),e=s=>String(s).replace(/</g,'&lt;'),q=s=>document.querySelector(s),n=x=>`${x.rows.filter(r=>r.ok).length} из ${x.rows.length}`;
+q('#sets tbody').innerHTML=`<tr><td>Были видны при настройке</td><td><b>${n(a)}</b></td></tr><tr><td>Отложенные, прогнаны один раз</td><td><b>${n(b)}</b></td></tr>`;
+q('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${e(r.name)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${(r.ms/1000).toFixed(1).replace('.',',')} с</td></tr>`).join('')})()</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../documents/">ИИ для счетов и договоров</a><p>Читает PDF, сверяет счёт с договором и пишет всё в таблицу. Спорное не оплачивает, а отдаёт человеку с объяснением.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

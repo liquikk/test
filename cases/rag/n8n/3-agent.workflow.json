@@ -79,7 +79,7 @@
       "typeVersion": 2,
       "position": [
         660,
-        80
+        -60
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
@@ -93,7 +93,7 @@
       "typeVersion": 1.2,
       "position": [
         880,
-        80
+        -60
       ],
       "parameters": {
         "chatId": "={{ $json.chat }}",

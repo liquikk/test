@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Лендинг длиной в одну ночь: кейс</title><meta name="description" content="Ночник можно включить на первом экране, ещё до первого абзаца. Комнаты нарисовала нейросеть, кит сделан в 3D, заявка уходит в учебную CRM.">
-<meta property="og:type" content="website"><meta property="og:title" content="Лендинг длиной в одну ночь: кейс"><meta property="og:description" content="Ночник можно включить на первом экране, ещё до первого абзаца. Комнаты нарисовала нейросеть, кит сделан в 3D, заявка уходит в учебную CRM."><meta property="og:url" content="https://liquikk.github.io/test/cases/landing/"><meta property="og:image" content="https://liquikk.github.io/test/cases/landing/cover.jpg">
+<title>Лендинг длиной в одну ночь: кейс</title><meta name="description" content="Ночник можно включить на первом экране, ещё до первого абзаца. Комнаты нарисовала нейросеть, кит сделан в 3D, а заявка с формы попадает к ИИ-агенту для продаж.">
+<meta property="og:type" content="website"><meta property="og:title" content="Лендинг длиной в одну ночь: кейс"><meta property="og:description" content="Ночник можно включить на первом экране, ещё до первого абзаца. Комнаты нарисовала нейросеть, кит сделан в 3D, а заявка с формы попадает к ИИ-агенту для продаж."><meta property="og:url" content="https://liquikk.github.io/test/cases/landing/"><meta property="og:image" content="https://liquikk.github.io/test/cases/landing/cover.jpg">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="../../assets/case.css"></head>
 <body data-role="design"><a class="skip" href="#main">К содержанию</a>
 <nav class="bar"><a href="../../?role=design">Все работы</a><span class="plate">Концепт</span></nav>
-<main id="main"><header class="top"><div><h1>Лендинг длиной в одну ночь</h1><p class="lead">Ночник можно включить на первом экране, ещё до первого абзаца. Комнаты нарисовала нейросеть, кит сделан в 3D, заявка уходит в учебную CRM.</p><div class="acts"><a class="btn" href="site/">Открыть страницу</a><a class="btn alt" href="../leads/demo/">Куда уходит заявка</a></div></div><dl class="facts"><div><dt>7</dt><dd>блоков, у каждого своя задача</dd></div><div><dt>0,8 с</dt><dd>до первого экрана на медленной мобильной связи</dd></div><div><dt>8</dt><dd>ошибок найдено и исправлено на трёх размерах экрана</dd></div></dl></header>
+<main id="main"><header class="top"><div><h1>Лендинг длиной в одну ночь</h1><p class="lead">Ночник можно включить на первом экране, ещё до первого абзаца. Комнаты нарисовала нейросеть, кит сделан в 3D, а заявка с формы попадает к ИИ-агенту для продаж.</p><div class="acts"><a class="btn" href="site/">Открыть страницу</a><a class="btn alt" href="../sales/demo/">Куда уходит заявка</a></div></div><dl class="facts"><div><dt>7</dt><dd>блоков, у каждого своя задача</dd></div><div><dt>0,8 с</dt><dd>до первого экрана на медленной мобильной связи</dd></div><div><dt>8</dt><dd>ошибок найдено и исправлено на трёх размерах экрана</dd></div></dl></header>
 <div class="flow">
 <section class="step"><h2>Проблема</h2>
 <p>Ночник покупают вечером, с телефона, когда ребёнок не спит. Обычный лендинг встречает такого человека списком преимуществ. А ему нужно понять три вещи: посветит ли, погаснет ли сам и когда приедет.</p></section>
@@ -22,7 +22,7 @@
 <tr><td>21:30</td><td>Цвета</td><td>Первый маленький выбор, цвет сразу попадает в заказ</td></tr>
 <tr><td>02:00</td><td>Вопросы</td><td>Снимает страхи: нагреется, упадёт, сядет</td></tr>
 <tr><td>07:00</td><td>Заказ</td><td>Имя и телефон. Платить сразу не просим</td></tr></tbody></table></div>
-<p>Заявка уходит в кейс <a href="../leads/">«Заявки без потерь»</a>: оформите заказ и посмотрите, как он появится в учебной CRM.</p></section>
+<p>Заявка с формы попадает к <a href="../sales/">ИИ-агенту для продаж</a>. Оформите заказ и посмотрите, как из него получатся сделка и задача менеджеру.</p></section>
 <section class="step"><h2>Процесс</h2>
 <p>Кит сделан в 3D, а не сгенерирован: нейросеть каждый раз рисует его чуть другим. Комнаты нарисовала нейросеть, потом в них поставлен настоящий кит.</p>
 <div class="sheet3" id="sheet"></div>
@@ -52,5 +52,5 @@
 <script>document.getElementById('sheet').innerHTML=[['room-raw','Детская без кита. Нарисовала нейросеть'],['whale','Кит из Blender на прозрачном фоне'],['room-done','Вместе: свет от кита падает на тумбу и постель'],['morning-raw','Утро. Нарисовала нейросеть'],['whale-off','Тот же кит, выключенный'],['morning-done','Вместе: тень и цвет подогнаны под солнце']].map(([f,t])=>`<figure><img src="sheet/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');fetch('measure.json').then(r=>r.json()).then(d=>{document.querySelector('#w tbody').innerHTML=d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../ads/">Подарите полчаса света</a><p>Рекламный комплект магазина: шесть баннеров, посты с каруселью, живой баннер и презентация для партнёров.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../deck/">Презентация для магазинов-партнёров</a><p>Восемь слайдов, которые отвечают на вопросы закупщика: что это, сколько заработаю и что будет, если не продастся.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

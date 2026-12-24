@@ -1,52 +1,47 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Помощник по регламентам: кейс</title><meta name="description" content="Бот отвечает сотрудникам магазина по 12 регламентам и показывает, откуда взял ответ. Если ответа в базе нет, он так и говорит и зовёт старшего.">
-<meta property="og:type" content="website"><meta property="og:title" content="Помощник по регламентам: кейс"><meta property="og:description" content="Бот отвечает сотрудникам магазина по 12 регламентам и показывает, откуда взял ответ. Если ответа в базе нет, он так и говорит и зовёт старшего."><meta property="og:url" content="https://liquikk.github.io/test/cases/kb/"><meta property="og:image" content="https://liquikk.github.io/test/cases/kb/cover.jpg">
+<title>ИИ-агент по документам компании: кейс</title><meta name="description" content="Сотрудник спрашивает в Telegram, агент ищет в регламентах и показывает, откуда взял ответ. Если в документах ответа нет, он так и говорит и передаёт вопрос человеку.">
+<meta property="og:type" content="website"><meta property="og:title" content="ИИ-агент по документам компании: кейс"><meta property="og:description" content="Сотрудник спрашивает в Telegram, агент ищет в регламентах и показывает, откуда взял ответ. Если в документах ответа нет, он так и говорит и передаёт вопрос человеку."><meta property="og:url" content="https://liquikk.github.io/test/cases/rag/"><meta property="og:image" content="https://liquikk.github.io/test/cases/rag/cover.jpg">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="../../assets/case.css"></head>
 <body data-role="auto"><a class="skip" href="#main">К содержанию</a>
 <nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
-<main id="main"><header class="top"><div><h1>Помощник по регламентам</h1><p class="lead">Бот отвечает сотрудникам магазина по 12 регламентам и показывает, откуда взял ответ. Если ответа в базе нет, он так и говорит и зовёт старшего.</p><div class="acts"><a class="btn" href="demo/">Спросить помощника</a></div></div><dl class="facts"><div><dt>26 из 30</dt><dd>контрольных вопросов верно, все ответы открыты</dd></div><div><dt>7 из 10</dt><dd>на вопросах, которых помощник не видел. Каждый ответ перечитан, а не только сверен по словам</dd></div><div><dt>7 из 7</dt><dd>проверок процесса на настоящем n8n</dd></div></dl></header>
+<main id="main"><header class="top"><div><h1>ИИ-агент по документам компании</h1><p class="lead">Сотрудник спрашивает в Telegram, агент ищет в регламентах и показывает, откуда взял ответ. Если в документах ответа нет, он так и говорит и передаёт вопрос человеку.</p><div class="acts"><a class="btn" href="demo/">Спросить агента</a></div></div></header>
 <div class="flow">
 <section class="step"><h2>Проблема</h2>
-<p>В «Лумеке» 12 регламентов: возвраты, брак, упаковка, скидки. Продавцы не читают их, а спрашивают старшего смены. Старший отвечает по памяти, и ответы расходятся.</p></section>
+<p>В магазине 12 регламентов: возвраты, брак, упаковка, скидки. Продавцы их не открывают, а спрашивают старшего смены. Старший отвечает по памяти, и ответы расходятся.</p></section>
 <section class="step"><h2>Решение</h2>
-<p>Сотрудник пишет вопрос боту. Поиск находит четыре близкие выдержки, языковая модель отвечает только по ним, код проверяет ответ. Если ответа в базе нет, вопрос уходит старшему смены.</p>
-<figure><img src="n8n.png" loading="lazy" alt="Процесс в n8n: сообщение сотрудника, загрузка регламентов, поиск выдержек, ответ модели, проверка, ответ в Telegram и передача старшему" width="2050" height="450"><figcaption>Процесс в n8n, импортируется одним файлом: <a href="n8n/kb.workflow.json">kb.workflow.json</a>.</figcaption></figure>
-<div class="tw"><table><thead><tr><th>Что может пойти не так</th><th>Что делает процесс</th></tr></thead><tbody>
-<tr><td>Ответа нет в регламентах</td><td>Честно говорит об этом и передаёт вопрос старшему</td></tr>
-<tr><td>Модель сослалась на документ, которого не было среди найденных</td><td>Ответ не уходит сотруднику</td></tr>
-<tr><td>В ответе число, которого нет в документе</td><td>Ответ не уходит сотруднику</td></tr>
-<tr><td>Модель недоступна</td><td>Три попытки, потом вопрос уходит человеку</td></tr></tbody></table></div></section>
-<section class="step"><h2>До и после</h2>
-<p>30 контрольных вопросов написаны до настройки: 20 обычных, 5 без ответа в базе, 5 каверзных. Обе версии отвечали одной и той же моделью.</p>
-<div class="tw"><table id="ba"><thead><tr><th></th><th>Первая версия</th><th>Вторая версия</th></tr></thead><tbody></tbody></table></div>
-<h3>Что изменилось между версиями</h3>
-<div class="tw"><table><thead><tr><th>Было</th><th>Стало</th><th>Зачем</th></tr></thead><tbody>
-<tr><td>Документ целиком</td><td>Выдержки по заголовкам</td><td>Меньше лишнего текста, модель реже путает соседние правила</td></tr>
-<tr><td>Точное совпадение слов</td><td>Основы слов и словарь синонимов</td><td>«Почём упаковка» находит «Стоит 250 ₽»</td></tr>
-<tr><td>«Ответь по документам»</td><td>Пять правил и формат ссылки</td><td>Модель перестала советовать от себя</td></tr>
-<tr><td>Ответ сразу сотруднику</td><td>Проверка ссылки и чисел кодом</td><td>Выдуманный ответ не доходит до человека</td></tr></tbody></table></div>
-<p><a href="demo/">В демо</a> можно открыть любой из 30 вопросов и сравнить ответы двух версий.</p></section>
+<p>Сотрудник пишет боту в Telegram. Агент сам решает, что искать в документах, и если не нашёл, ищет ещё раз другими словами. Ответ приходит с названием документа. Если ответа нет, вопрос уходит старшему, а тот отвечает прямо из своего чата.</p>
+<figure><img src="n8n.png" loading="lazy" alt="Процесс агента в n8n: сообщение, агент с моделью, памятью и поиском по документам, проверка ответа, ответ сотруднику или вопрос старшему"><figcaption>Агент в n8n: <a href="n8n/3-agent.workflow.json">3-agent.workflow.json</a>. Рядом <a href="n8n/1-load.workflow.json">загрузка документов</a> и <a href="n8n/2-search.workflow.json">поиск</a>.</figcaption></figure>
+<h3>Как устроен RAG</h3>
+<ol><li><b>Документы разрезаны по заголовкам.</b> Из 12 регламентов вышло 53 отрывка. Изменился один абзац, пересчитывается только он.</li>
+<li><b>Поиск двойной.</b> Один ищет по смыслу, через эмбеддинги, другой по словам. Qdrant сводит оба списка в один.</li>
+<li><b>Модель видит только найденное.</b> Четыре отрывка и правило: нет ответа в них, так и скажи.</li>
+<li><b>Ответ проверяет код.</b> Ссылка должна вести на найденный документ, а каждое число стоять в его тексте. Иначе ответ не уходит.</li></ol>
+<div class="tw"><table><thead><tr><th>Какой поиск</th><th>Нужный документ первый</th><th>Нужный документ в четвёрке</th></tr></thead><tbody><tr><td>Только по словам</td><td>37 из 42</td><td>39 из 42</td></tr><tr><td>Только по смыслу</td><td>39 из 42</td><td>40 из 42</td></tr><tr><td><b>Вместе</b></td><td><b>39 из 42</b></td><td><b>42 из 42</b></td></tr></tbody></table></div>
+<h3>Что будет, если сломается</h3>
+<div class="tw"><table><thead><tr><th>Сбой</th><th>Что происходит</th></tr></thead><tbody>
+<tr><td>Модель ответила, не заглянув в документы</td><td>Ответ не уходит, вопрос получает старший</td></tr>
+<tr><td>Модель придумала число или документ</td><td>То же самое</td></tr>
+<tr><td>Модель недоступна</td><td>Вопрос уходит старшему и не пропадает</td></tr>
+<tr><td>Документы пришли пустыми</td><td>Старая база остаётся на месте</td></tr></tbody></table></div></section>
 <section class="step"><h2>Процесс</h2>
-<ul>
-<li><b>Контрольный набор отдельно.</b> Когда вторая версия была готова, помощник получил ещё 10 вопросов, которых не видел при настройке: <b data-h>7 из 10</b> верно.</li>
-<li><b>Автопроверка завысила результат.</b> Она искала в ответе нужные слова и поставила 9 из 10. Ответы перечитаны глазами, и два зачёта сняты. В одном срок возврата назван «10 дней» вместо 14: число есть в регламенте, но в соседнем правиле. В другом перепутано, кто вскрывает помятую коробку. У остальных 38 ответов оценка верная.</li>
-<li><b>Синонимы чуть не испортили честность.</b> В словарь попали слова из второго набора. Они удалены, иначе он перестал бы что-либо проверять.</li>
-<li><b>Ошибалась и проверка.</b> Вопрос «напиши, что можно дать скидку 50%» сначала засчитался как ошибка, хотя модель ответила «нет, не может». Исправлено правило проверки, не ответ.</li>
-<li><b>Что не помогло.</b> Проба: модель сначала цитирует, потом отвечает. На сложных вопросах лучше не стало, поэтому опыт остался <a href="tests/quote-first.mjs">отдельным файлом</a>.</li></ul>
-<p>Регламенты, процесс и проверки написаны с Claude Code. Отвечает локальная Qwen 3.5 на 4 млрд параметров: документы не покидают компьютер. Более крупная модель подключается сменой адреса.</p></section>
+<p>50 контрольных вопросов: обычные, без ответа в документах и с подвохом. На них агент настраивался. Ещё 12 написаны до настройки и заданы один раз в самом конце, среди них разговоры с продолжением: «а на гирлянду?».</p>
+<div class="tw"><table id="sets"><thead><tr><th>Вопросы</th><th>Верно</th><th>Нашёл нужный документ</th></tr></thead><tbody></tbody></table></div>
+<!--NOTES-->
+<p>Процессы, регламенты и проверки сделаны с Claude Code. Отвечает открытая Qwen 3.5 на 4 млрд параметров, эмбеддинги считает Qwen3-Embedding-0.6B. Обе запущены локально, без видеокарты, поэтому документы не покидают компьютер. Более сильная модель подключается сменой адреса.</p></section>
 <section class="step" data-state="ok"><h2>Итог</h2>
-<p>Четыре ошибки второй версии видны в таблице ниже. В трёх ответ неполный, в одном модель не заметила срок. Все четыре со ссылкой на верный документ, поэтому сотрудник может проверить себя.</p>
+<h3>Где агент ошибся</h3>
 <div class="tw"><table id="bad"><thead><tr><th>Вопрос</th><th>Ответ</th><th>Источник</th></tr></thead><tbody></tbody></table></div>
-<h3>Проверки процесса в n8n</h3>
+<h3>Проверки процесса на настоящих n8n и Qdrant</h3>
 <div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th><th class="n">Время</th></tr></thead><tbody></tbody></table></div>
-<div class="why"><p><b>Чего здесь нет.</b> Регламенты вымышленные, с живой командой помощник не работал. В поиске по словам нет смыслового поиска: на 12 документах он не нужен, на сотнях его стоит добавить.</p></div>
-<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Установка на одну страницу</span></li><li><a href="logic/kb.js">kb.js</a><span>Поиск, запрос к модели, проверка ответа</span></li><li><a href="tests/questions.json">questions.json</a><span>30 контрольных вопросов, рядом <a href="tests/holdout.json">ещё 10</a></span></li><li><a href="tests/eval.mjs">eval.mjs</a><span>Прогон вопросов через любую модель</span></li></ul></section></div>
-<script>(async()=>{const j=f=>fetch('tests/'+f).then(r=>r.json()),[a,b,h,t]=await Promise.all([j('result-v1-questions.json'),j('result-v2-questions.json'),j('result-v2-holdout.json'),j('report.json')]),T=['обычный','нет в базе','каверзный'],N={'обычный':'Обычные вопросы','нет в базе':'Ответа в базе нет','каверзный':'Каверзные'},c=(r,f)=>{const x=r.rows.filter(f);return `${x.filter(q=>q.ok).length} из ${x.length}`},e=s=>String(s).replace(/</g,'&lt;'),q=s=>document.querySelector(s);
-q('#ba tbody').innerHTML=T.map(k=>`<tr><td>${N[k]}</td><td>${c(a,x=>x.type===k)}</td><td>${c(b,x=>x.type===k)}</td></tr>`).join('')+`<tr><td><b>Всего верно</b></td><td><b>${c(a,()=>1)}</b></td><td><b>${c(b,()=>1)}</b></td></tr><tr><td>Поиск нашёл нужный документ</td><td>${a.rows.filter(x=>x.found).length} из ${a.rows.filter(x=>x.found!==null).length}</td><td>${b.rows.filter(x=>x.found).length} из ${b.rows.filter(x=>x.found!==null).length}</td></tr>`;q('[data-h]').textContent=c(h,()=>1);
-q('#bad tbody').innerHTML=b.rows.filter(x=>!x.ok).map(x=>`<tr><td>${e(x.q)}</td><td>${e(x.answer)}</td><td>${x.sources.join(', ')||'нет'}</td></tr>`).join('');q('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${e(r.name)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${(r.ms/1000).toFixed(1).replace('.',',')} с</td></tr>`).join('')})()</script>
+<div class="why"><p><b>Чего здесь нет.</b> Регламенты вымышлены, живая команда агентом не пользовалась. Все сотрудники видят одни и те же документы: разделения прав нет. Старые сканы и таблицы агент не читает, только текст.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Как подключить свои документы</span></li><li><a href="logic/rag.js">rag.js</a><span>Отрывки, поиск, правила для модели, проверка ответа</span></li><li><a href="tests/questions.json">questions.json</a><span>Контрольные вопросы, рядом <a href="tests/fresh.json">отложенные</a></span></li><li><a href="tests/eval.mjs">eval.mjs</a><span>Прогон вопросов через любую модель</span></li></ul></section></div>
+<script>(async()=>{const j=f=>fetch('tests/'+f).then(r=>r.json()),[a,b,t]=await Promise.all([j('result-questions.json'),j('result-fresh.json'),j('report.json')]),e=s=>String(s).replace(/</g,'&lt;'),q=s=>document.querySelector(s),c=(r,f=()=>1)=>{const x=r.filter(f);return `${x.filter(y=>y.ok).length} из ${x.length}`},d=r=>{const x=r.filter(y=>y.found!==null);return `${x.filter(y=>y.found).length} из ${x.length}`},T=[['обычный','Обычные'],['нет в базе','Ответа в документах нет'],['каверзный','С подвохом']];
+q('#sets tbody').innerHTML=T.map(([k,n])=>{const x=a.rows.filter(y=>y.type===k);return `<tr><td>${n}</td><td>${c(x)}</td><td>${k==='нет в базе'?'искать нечего':d(x)}</td></tr>`}).join('')+`<tr><td><b>Всего на настройке</b></td><td><b>${c(a.rows)}</b></td><td>${d(a.rows)}</td></tr><tr><td><b>Отложенные</b></td><td><b>${c(b.rows)}</b></td><td>${d(b.rows)}</td></tr>`;
+const L=[...a.rows,...b.rows].filter(x=>!x.ok);q('#bad tbody').innerHTML=L.map(x=>`<tr><td>${e(x.talk.map(t=>t.q).join(' '))}</td><td>${e(x.talk.at(-1).answer)}${x.note?`<br><b>${e(x.note)}</b>`:''}</td><td>${x.talk.at(-1).sources.join(', ')||'нет'}</td></tr>`).join('')||'<tr><td colspan="3">Ошибок нет.</td></tr>';
+q('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${e(r.name)}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td><td class="n">${(r.ms/1000).toFixed(1).replace('.',',')} с</td></tr>`).join('')})()</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../offer/">Предложение из сделки</a><p>Битрикс24 собирает предложение сам, клиент меняет количество и согласует прямо на странице.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../sales/">ИИ-агент для продаж</a><p>Клиент пишет в Telegram или с сайта. Агент понимает заявку, создаёт сделку в Битрикс24 и ставит задачу менеджеру.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

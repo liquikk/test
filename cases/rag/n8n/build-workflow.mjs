@@ -72,8 +72,8 @@ return [{ json: { points: fresh.map((c, i) => ({ id: c.id, payload: c, vector: {
   question: ($json.message.text ?? "").trim().slice(0, 500),
   replyTo: $json.message.reply_to_message?.text ?? ""`);
   f.iff('Это ответ старшего?', [440, 300], `={{ String($json.chat) === $json.seniorChat && /Диалог \\d+/.test($json.replyTo) && $json.question.length > 0 }}`);
-  f.code('Кому передать', [660, 80], `const s = $input.first().json, esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nreturn [{ json: { chat: s.replyTo.match(/Диалог (\\d+)/)[1], html: '<b>Ответ старшего смены</b>\\n' + esc(s.question) } }];`, false);
-  f.tg('Передать ответ сотруднику', [880, 80], '={{ $json.chat }}', '={{ $json.html }}');
+  f.code('Кому передать', [660, -60], `const s = $input.first().json, esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');\nreturn [{ json: { chat: s.replyTo.match(/Диалог (\\d+)/)[1], html: '<b>Ответ старшего смены</b>\\n' + esc(s.question) } }];`, false);
+  f.tg('Передать ответ сотруднику', [880, -60], '={{ $json.chat }}', '={{ $json.html }}');
   f.iff('Есть текст?', [660, 400], '={{ $json.question.length > 2 }}');
   f.add('Агент', lc + 'agent', 3.1, [900, 300], { promptType: 'define', text: '={{ $json.question }}', options: { systemMessage: system_(), maxIterations: 5, returnIntermediateSteps: true, enableStreaming: false } }, { onError: 'continueRegularOutput' });
   f.add('Модель', lc + 'lmChatOpenAi', 1.2, [820, 540], { model: { __rl: true, mode: 'id', value: 'ИМЯ_МОДЕЛИ' }, options: { baseURL: 'https://АДРЕС_МОДЕЛИ/v1', temperature: 0, maxTokens: 300, timeout: 120000, maxRetries: 2 } }, { credentials: { openAiApi: { id: 'OPENAI', name: 'Языковая модель' } } });

@@ -1,18 +1,14 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Помощник по регламентам: живое демо</title><meta name="description" content="Задайте вопрос по регламентам магазина и посмотрите, на какую выдержку опирается ответ.">
+<title>ИИ-агент по документам: живое демо</title><meta name="description" content="Выберите вопрос сотрудника и посмотрите, где агент искал ответ и на какой отрывок опирается.">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="../../../assets/demo.css"><link rel="stylesheet" href="demo.css"></head>
 <body>
-<header class="head"><a href="../">К описанию кейса</a><h1>Спросите, как работать в «Лумеке»</h1>
-<p>Поиск по 12 регламентам работает прямо в браузере. Ответы на контрольные вопросы записаны на прогоне модели, на свои вопросы вы получите точную цитату.</p></header>
+<header class="head"><a href="../">К описанию кейса</a><h1>Откуда агент взял ответ</h1>
+<p>Выберите вопрос сотрудника. Ответы записаны на прогоне настоящей модели через n8n и Qdrant, вместе с ошибками. Новый вопрос здесь задать нельзя: модель на сайте не запущена.</p></header>
 <main>
-<section class="paper exam" aria-labelledby="eh"><h2 id="eh">Контрольные вопросы</h2><p class="hint">Каждая клетка это один вопрос. Нажмите и сравните ответы первой и второй версии.</p>
-<div class="grid" id="grid"></div><p class="legend"><span class="k good"></span>верно <span class="k bad"></span>неверно</p></section>
-<div class="cols">
-<section class="phone kbchat" aria-label="Чат с помощником"><div class="chat" id="chat" aria-live="polite"></div>
-<form id="ask"><label class="sr" for="q">Вопрос</label><input id="q" autocomplete="off" placeholder="Например: можно вернуть свечу?"><button>Спросить</button></form><div class="keys" id="hints"></div></section>
-<section class="sheets" aria-labelledby="fh"><h2 id="fh">На что опирается ответ</h2><div id="found"></div></section>
-</div>
-<section class="shelf" aria-labelledby="sh"><h2 id="sh">Вся база: 12 документов</h2><div id="docs"></div></section>
+<section class="pick" aria-labelledby="ph"><h2 id="ph">Вопросы</h2><label class="sr" for="find">Найти вопрос</label><input id="find" type="search" placeholder="Найти: скидка, курьер, брак" autocomplete="off"><div class="types" id="types"></div><ul id="list"></ul></section>
+<section class="phone" aria-label="Разговор с агентом"><div class="chat" id="chat" aria-live="polite"></div></section>
+<section class="trace" aria-labelledby="th"><h2 id="th">Как агент искал</h2><div id="trace"></div></section>
 </main>
+<section class="shelf" aria-labelledby="sh"><h2 id="sh">Все документы агента</h2><div id="docs"></div></section>
 <script type="module" src="demo.mjs"></script></body></html>

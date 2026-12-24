@@ -15,6 +15,9 @@ const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽';
 const norm = s => String(s ?? '').toLowerCase().replace(/ё/g, 'е');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/** Модель пропустила срок: простые слова находит код */
+const findWhen = text => text.match(/(?:к|до|на)\s+\d{1,2}\s+(?:янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек)[а-яё]*|послезавтра|завтра|сегодня/i)?.[0] ?? '';
+
 /** Телефон достаёт код, а не модель: одна перепутанная цифра, и клиент потерян */
 function findPhone(text) {
   for (const m of String(text).matchAll(/(?:\+?7|8)?[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/g)) { const d = m[0].replace(/\D/g, ''); if (d.length === 11 && /^[78]/.test(d)) return '+7' + d.slice(1); if (d.length === 10 && d[0] === '9') return '+7' + d; }
@@ -55,7 +58,7 @@ summary: одно короткое предложение для менедже�
 function rules(text) {
   const t = norm(text), bad = /верн(ите|уть) (деньги|товар)|возврат|не работает|сломал|разбит|где мой заказ|брак/.test(t), items = [];
   for (const [product, c] of Object.entries(CATALOG)) { const m = t.match(c.re); if (!m) continue; const near = t.slice(Math.max(0, m.index - 25), m.index), n = [...near.matchAll(/\d+|[а-я]+/g)].map(x => /\d/.test(x[0]) ? +x[0] : NUM[x[0]]).filter(Boolean).at(-1), color = c.colors?.find(x => t.includes(x.slice(0, 4))) ?? ''; items.push({ product, color, qty: n ?? 0 }); }
-  return { kind: bad ? 'жалоба' : 'заказ', items, name: text.match(/(?:меня зовут|я|это)\s+([А-ЯЁ][а-яё]+)/)?.[1] ?? '', when: text.match(/(?:к|до|на)\s+\d{1,2}\s+[а-яё]+|завтра|послезавтра/i)?.[0] ?? '', city: '', company: '', budget: '', summary: '' };
+  return { kind: bad ? 'жалоба' : 'заказ', items, name: text.match(/(?:меня зовут|я|это)\s+([А-ЯЁ][а-яё]+)/)?.[1] ?? '', when: findWhen(text), city: '', company: '', budget: '', summary: '' };
 }
 
 /** Проверка разбора. Всё, что идёт в CRM, либо найдено в словах клиента, либо посчитано кодом */
@@ -72,11 +75,12 @@ function check(raw, src, now) {
     const color = c.colors?.find(x => norm(i.color).startsWith(x.slice(0, 4)) && low.includes(x.slice(0, 4))) ?? '', same = items.find(x => x.product === i.product && x.color === color); if (same) same.qty += qty; else items.push({ product: i.product, id: c.id, name: c.name + (color ? `, ${color}` : ''), color, qty });
   }
   if (unknown.length) notes.push('Просит товар, которого нет в каталоге');
+  if (items.length && /кажд(ый|ого|ому|ой|ую|ом)/.test(low)) notes.push('Клиент написал «на каждого»: проверьте количество');
   // цена: ступень зависит от общего числа штук одного товара
   for (const i of items) { const c = CATALOG[i.product], n = items.filter(x => x.product === i.product).reduce((s, x) => s + x.qty, 0); i.price = (c.tiers ?? []).filter(([from]) => n >= from).at(-1)?.[1] ?? c.price; i.sum = i.price * i.qty; }
   const total = items.reduce((s, i) => s + i.sum, 0), pieces = items.reduce((s, i) => s + i.qty, 0), phone = src.phone ? findPhone(src.phone) : findPhone(text);
-  const pick = (k, label) => { const v = String(a[k] ?? '').trim(); if (!v) return ''; if (has(v)) return v; notes.push(`${label}: модель написала «${v}», в тексте этого нет`); return ''; };
-  const name = pick('name', 'Имя') || src.name || '', when = pick('when', 'Срок'), date = when ? parseWhen(when, now) : null, b = String(a.budget ?? '').replace(/(\d)[\s\u00a0](?=\d{3})/g, '$1').match(/(\d+(?:[.,]\d+)?)\s*(т|к|k)?/i), budget = b && has(a.budget) ? Math.round(parseFloat(b[1].replace(',', '.')) * (b[2] ? 1000 : 1)) : null;
+  const pick = (k, label) => { const v = String(a[k] ?? '').trim(); if (!v || /^(нет|не (назван|указан|ясно|известн)|пуст)/i.test(v)) return ''; if (has(v)) return v; notes.push(`${label}: модель написала «${v}», в тексте этого нет`); return ''; };
+  const name = pick('name', 'Имя') || src.name || '', when = pick('when', 'Срок') || (a.kind === 'заказ' && findWhen(text)) || '', date = when ? parseWhen(when, now) : null, b = String(a.budget ?? '').replace(/(\d)[\s\u00a0](?=\d{3})/g, '$1').match(/(\d+(?:[.,]\d+)?)\s*(т|к|k)?/i), budget = b && has(a.budget) ? Math.round(parseFloat(b[1].replace(',', '.')) * (b[2] ? 1000 : 1)) : null;
   if (budget && total > budget) notes.push(`Сумма ${rub(total)} больше бюджета ${rub(budget)}`); if (when && !date) notes.push(`Срок «${when}» не удалось перевести в дату`);
   const missing = []; if (a.kind === 'заказ') { if (!items.length) missing.push('товар'); else if (items.some(i => !i.qty)) missing.push('количество'); if (!phone) missing.push('телефон'); }
   const days = date ? Math.round((Date.parse(date) - Math.floor((now + MSK) / DAY) * DAY) / DAY) : null, big = pieces >= 12 || total >= 30000, urgent = days !== null && days <= 3;
