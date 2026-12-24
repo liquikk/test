@@ -38,5 +38,5 @@
 fetch('demo/runs.json').then(r=>r.ok?r.json():null).then(d=>{const R=d?.runs??[];if(!R.length)return;const first=R.filter(r=>!r.tries[0].notes.length).length,end=R.filter(r=>!r.tries.at(-1).notes.length).length,n=R.reduce((a,r)=>a+r.tries.length,0);document.getElementById('rs').textContent=`Модель написала посты на ${R.length} тем. С первого раза редактор принял ${first}, после его замечаний ${end}. Всего ${n} попыток, все сохранены как есть.`;document.getElementById('runs').hidden=false}).catch(()=>{})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../audit/">Что автоматизировать первым</a><p>Разбор десяти дел магазина в часах и рублях: с чего начать, что подождёт и что не трогать.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

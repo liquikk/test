@@ -1,0 +1,15 @@
+// node --test cases/audit/tests/audit.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict'; import { count, plan, clean, months, BASE } from '../core/audit.mjs'; import { LUMEKA } from '../core/example.mjs';
+const P = { name: 'П', minutes: 10, times: 300, errors: 0, errorCost: 0, share: .8, control: 0, hours: 10, service: 0 }, near = (a, b) => assert.ok(Math.abs(a - b) < .01, `${a} ≠ ${b}`);
+test('Часы и деньги сходятся с расчётом на бумаге', () => { const r = count(P, { rate: 400, build: 1000 }); near(r.now, 50); near(r.after, 10); near(r.save, 16000); near(r.cost, 10000); near(r.payback, .625); });
+test('Проверка человеком и обслуживание уменьшают выгоду', () => { const r = count({ ...P, control: 1, service: 3000 }, { rate: 400, build: 1000 }); near(r.after, 15); near(r.save, 11000); });
+test('Цена ошибок учитывается только в доле робота', () => near(count({ ...P, errors: 10, errorCost: 500 }, { rate: 400, build: 1000 }).save, 20000));
+test('Плохой расклад всегда хуже среднего, хороший лучше', () => { for (const p of LUMEKA) { const r = count(p); assert.ok(r.low.save <= r.save && r.save <= r.high.save, p.name); assert.ok(r.low.payback >= r.payback && r.payback >= r.high.payback, p.name); } });
+test('Беспорядок и бумага: робот не нужен, пока нет порядка', () => { assert.equal(count({ ...P, stable: false }).verdict, 'order'); assert.equal(count({ ...P, digital: false }).verdict, 'order'); });
+test('Там, где решает человек, программа советует не трогать', () => assert.equal(count({ ...P, judgement: true }).verdict, 'leave'));
+test('Редкое дело не окупается, даже если робот делает его целиком', () => { const r = count({ ...P, minutes: 4, times: 25, hours: 16, service: 300 }); assert.equal(r.verdict, 'leave'); });
+test('Обслуживание дороже пользы: срок окупаемости бесконечный', () => { const r = count({ ...P, times: 10, service: 5000 }); assert.equal(r.payback, Infinity); assert.equal(r.verdict, 'leave'); });
+test('Пример: порядок дел и сумма сходятся', () => { const r = plan(LUMEKA); assert.equal(r.rows.length, LUMEKA.length); near(r.total.save, r.go.reduce((s, x) => s + x.save, 0)); assert.ok(r.rows.filter(x => ['leave', 'order'].includes(x.verdict)).length >= 4); assert.equal(r.rows[0].verdict, 'first'); for (let i = 1; i < r.go.length; i++) if (r.go[i].verdict === r.go[i - 1].verdict) assert.ok(r.go[i].payback >= r.go[i - 1].payback); });
+test('Деньги по месяцам: сначала минус, начинается с нуля', () => { const { cash } = plan(LUMEKA); assert.equal(cash[0], 0); assert.ok(cash[1] < 0); assert.equal(cash.length, BASE.months + 1); });
+test('Мусор в полях не роняет расчёт', () => { const r = count({ name: null, minutes: 'abc', times: -5, share: 9, hours: Infinity, link: 'javascript:alert(1)' }); assert.equal(r.verdict, 'none'); assert.equal(r.link, ''); assert.equal(clean({ share: 9 }).share, 1); assert.doesNotThrow(() => plan([])); });
+test('Месяцы склоняются', () => { assert.equal(months(.4), '1 месяц'); assert.equal(months(2.1), '3 месяца'); assert.equal(months(11), '11 месяцев'); assert.equal(months(999), 'больше пяти лет'); });

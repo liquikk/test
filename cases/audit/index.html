@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Что автоматизировать первым: кейс</title><meta name="description" content="Расчёт для разговора с руководителем. Одна клетка равна часу работы, и сразу видно, какие часы можно вернуть людям.">
+<meta property="og:type" content="website"><meta property="og:title" content="Что автоматизировать первым: кейс"><meta property="og:description" content="Расчёт для разговора с руководителем. Одна клетка равна часу работы, и сразу видно, какие часы можно вернуть людям."><meta property="og:url" content="https://liquikk.github.io/test/cases/audit/"><meta property="og:image" content="https://liquikk.github.io/test/cases/audit/cover.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/case.css"></head>
+<body data-role="auto"><a class="skip" href="#main">К содержанию</a>
+<nav class="bar"><a href="../../">Все работы</a><span class="plate">Концепт</span></nav>
+<main id="main"><header class="top"><div><h1>Что автоматизировать первым</h1><p class="lead">Расчёт для разговора с руководителем. Одна клетка равна часу работы, и сразу видно, какие часы можно вернуть людям.</p><div class="acts"><a class="btn" href="demo/">Открыть расчёт</a></div></div><dl class="facts"><div><dt>10</dt><dd>дел разобрано, из них шесть программа советует не автоматизировать сейчас</dd></div><div><dt>12 из 12</dt><dd>проверок расчёта</dd></div><div><dt>2</dt><dd>сценария: обычный и плохой</dd></div></dl></header>
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Руководитель просит «внедрить ИИ». Куда именно, решают на глаз: берут то, что громче всего раздражает. Через полгода робот поздравляет покупателей с праздниками, а заявки по-прежнему теряются.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Разбор на одну страницу. Каждое дело магазина записано в минутах, разах и ошибках. Программа считает часы и деньги и говорит, с чего начать, что подождёт и что трогать не надо.</p>
+<figure class="shot"><img src="list.jpg" alt="Процессы строками, одна клетка равна часу работы: закрашенные останутся людям, пустые освободятся" width="1800" height="1125" loading="lazy"><figcaption>Одна клетка равна часу работы в месяц. Пустые освободятся.</figcaption></figure>
+<h3>Когда программа говорит «нет»</h3>
+<ul><li><b>Каждый делает по-своему.</b> Робот закрепит беспорядок, поэтому сначала общий порядок.</li><li><b>Данные на бумаге.</b> Сначала таблица, потом робот.</li><li><b>Решает опыт человека.</b> Переговоры остаются людям.</li><li><b>Долго окупается.</b> Больше года ждать нет смысла: дело успеет измениться.</li></ul>
+<p>На числах примера не прошли две работы из этого же портфолио: <a href="../kb/">помощник по регламентам</a> и <a href="../factory/">контент-завод</a>. Магазину такого размера они не окупятся. Если сотрудники станут спрашивать 450 раз в месяц вместо 90, помощник уже нужен: поменяйте число и посмотрите.</p></section>
+<section class="step"><h2>Процесс</h2>
+<ul><li><b>Одной цифры мало.</b> Рядом со средним сроком стоит плохой расклад: робот берёт на 30% меньше, внедрение дороже в полтора раза.</li>
+<li><b>Первый порог не прошло ни одно дело.</b> «Начать с этого» требовало вернуть деньги за четыре месяца даже при плохом раскладе. Проверка на примере упала, и порог стал полгода: для небольшого магазина это разумный риск.</li>
+<li><b>В плохом раскладе ответы клиентам окупаются почти три года.</b> Поэтому они стоят последними в очереди, хотя часов занимают больше всех.</li>
+<li><b>Проверка человеком тоже работа.</b> Минуты на контроль вычитаются из выгоды.</li></ul>
+<p>Расчёт, страница и проверки сделаны с Claude Code.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2><p>12 из 12 проверок. Расчёт открывается по ссылке, его можно поправить вместе с руководителем и распечатать.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Магазин вымышлен, числа тоже. В живой компании минуты берут не из головы: неделю записывают, сколько раз и как долго делают каждое дело.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Как провести такой разбор у себя</span></li><li><a href="core/audit.mjs">audit.mjs</a><span>Расчёт и правила решений</span></li><li><a href="core/example.mjs">example.mjs</a><span>Десять дел магазина</span></li><li><a href="tests/audit.test.mjs">audit.test.mjs</a><span>12 проверок</span></li></ul></section></div>
+<script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
+
+</main>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../leads/">Заявки без потерь</a><p>Сайт и бот пишут в одну CRM. Связь можно оборвать прямо на странице, заявка всё равно дойдёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
