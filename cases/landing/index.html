@@ -48,5 +48,5 @@
 <script>document.getElementById('sheet').innerHTML=[['room-raw','Детская без кита. Нарисовала нейросеть'],['whale','Кит из Blender на прозрачном фоне'],['room-done','Вместе: свет от кита падает на тумбу и постель'],['morning-raw','Утро. Нарисовала нейросеть'],['whale-off','Тот же кит, выключенный'],['morning-done','Вместе: тень и цвет подогнаны под солнце']].map(([f,t])=>`<figure><img src="sheet/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');fetch('measure.json').then(r=>r.json()).then(d=>{document.querySelector('#w tbody').innerHTML=d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../mails/">Письма, которые знают меру</a><p>Четыре письма магазина и правила, когда молчать. Проживите месяц за клиента и посмотрите, что ему придёт.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../ads/">Подарите полчаса света</a><p>Рекламный комплект магазина: шесть баннеров, посты с каруселью, живой баннер и презентация для партнёров.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>

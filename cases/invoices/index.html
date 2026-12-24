@@ -39,5 +39,5 @@
 <script>fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../kb/">Помощник по регламентам</a><p>Бот отвечает сотрудникам по 12 документам со ссылкой на источник. Чего в базе нет, передаёт человеку.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../clean/">База без двойников</a><p>Программа на Python готовит клиентов к переезду в CRM: 1560 строк стали 1044 людьми, чужих не склеила.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
