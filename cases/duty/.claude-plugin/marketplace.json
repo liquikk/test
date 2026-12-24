@@ -1,0 +1,6 @@
+{
+  "name": "lumeka",
+  "description": "Плагины Claude Code из портфолио",
+  "owner": { "name": "Портфолио, концепт «Лумека»" },
+  "plugins": [{ "name": "dezhurny", "source": "./plugin", "description": "Правила, журнал и проверка перед словом «готово»" }]
+}

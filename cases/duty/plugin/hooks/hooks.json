@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [{ "matcher": "startup|resume|clear|compact", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/start.mjs\"", "timeout": 10 }] }],
+    "PreToolUse": [{ "matcher": "Bash|Read|Grep|Write|Edit|MultiEdit|NotebookEdit|WebFetch|WebSearch|mcp__.*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/duty.mjs\"", "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/finish.mjs\"", "timeout": 150 }] }]
+  }
+}

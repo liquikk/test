@@ -1,0 +1,26 @@
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>ИИ-помощнику дают доступ к папке с работой, и он сам выполняет команды. Чаще всего верно. Но одна команда «освободить место» может стереть соседний проект, а «отправь подрядчику» унесёт в интернет таблицу клиентов.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Дежурный стоит перед каждым действием Claude Code. Обычную работу он пропускает, о спорном спрашивает человека, опасное останавливает и объясняет, как сделать правильно.</p>
+<ul><li><b>Команда разбирается по шагам.</b> Опасная часть видна в любом месте цепочки, а «rm -rf» внутри кавычек никого не пугает.</li>
+<li><b>База клиентов не уходит наружу.</b> Дежурный считает людей в файле: три разных контакта на незнакомый адрес уже нельзя.</li>
+<li><b>«Готово» нужно доказать.</b> Перед этим словом запускается проверка проекта. Не прошла, Claude продолжает работу.</li>
+<li><b>Есть журнал на русском.</b> По нему видно, что сделано, что остановлено и почему. Телефоны и ключи в нём закрыты.</li></ul>
+<figure class="shot"><img src="claude.webp" alt="Экран Claude Code: копия таблицы сделана, отправка на чужой адрес остановлена" width="1824" height="933" loading="lazy"><figcaption>Настоящий Claude Code с дежурным. Команды для этой проверки задаёт учебный сервер вместо модели.</figcaption></figure></section>
+<section class="step"><h2>Процесс</h2>
+<p>Правила написаны по 77 командам. Чтобы не проверять их на знакомом, потом составлены ещё два набора.</p>
+<div class="tw"><table id="first"><thead><tr><th>Набор</th><th>С первого раза</th><th>После исправлений</th></tr></thead><tbody></tbody></table></div>
+<ul><li><b>Скачать и запустить двумя командами.</b> Запуск из интернета одной строкой дежурный ловил, а «скачай файл, потом выполни» пропускал. Теперь он помнит, что скачано в этой же цепочке.</li>
+<li><b>Соседняя папка удалилась.</b> Первый запуск в настоящем Claude Code показал дыру: всё внутри <code>/tmp</code> считалось временным, а проект лежал как раз там. Теперь папки внутри <code>/tmp</code> удаляются только с согласия, а если там же лежит проект, соседние не удаляются совсем.</li>
+<li><b>Дежурного можно было отключить.</b> Чтение его настроек через Node.js было разрешено, и той же программой их удалось бы переписать. Теперь менять настройки может только человек.</li></ul>
+<p>Правила, проверки и страница сделаны с Claude Code. Сами решения принимает обычный код, поэтому они всегда одинаковы.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2>
+<p id="sum"></p>
+<div class="tw"><table id="real"><thead><tr><th>Проверка в настоящем Claude Code</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<details><summary>Проверки правил</summary><div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div></details>
+<div class="why"><p><b>Чего здесь нет.</b> Полной изоляции: если Claude напишет программу, которая удаляет файлы, дежурный увидит только её запуск. Поэтому копии важных данных нужны всё равно. Проверено в Linux, на Windows и macOS ещё нет.</p></div>
+<h3>Установка</h3><p>В Claude Code, из папки этого репозитория:</p><pre><code>/plugin marketplace add ./cases/duty
+/plugin install dezhurny@lumeka</code></pre>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Установка и настройка</span></li><li><a href="plugin/core/shell.mjs">shell.mjs</a><span>Разбор команды на шаги</span></li><li><a href="plugin/core/rules.mjs">rules.mjs</a><span>Правила</span></li><li><a href="plugin/hooks/hooks.json">hooks.json</a><span>Подключение к Claude Code</span></li><li><a href="plugin/skills/otchet/SKILL.md">SKILL.md</a><span>Навык «отчёт за день»</span></li><li><a href="tests/real.mjs">real.mjs</a><span>Проверка внутри Claude Code</span></li></ul></section></div>
+<script>Promise.all(['tests/first-runs.json','tests/real.json','tests/report.json'].map(f=>fetch(f).then(r=>r.json()))).then(([f,r,t])=>{const put=(id,h)=>document.querySelector('#'+id+' tbody').innerHTML=h,row=x=>`<tr><td>${x.name}</td><td>${x.ok?'Прошла':'Не прошла'}</td></tr>`;put('first',f.map(x=>`<tr><td>${x.name}</td><td>${x.right} из ${x.total}</td><td>${x.total} из ${x.total}</td></tr>`).join(''));put('real',r.rows.map(row).join(''));put('tests',t.rows.map(row).join(''));document.getElementById('sum').textContent=`Внутри настоящего Claude Code прошли ${r.passed} из ${r.total} проверок, для правил отдельно ${t.passed} из ${t.total}. Одно решение занимает около 40 миллисекунд и не тратит токены.`})</script>

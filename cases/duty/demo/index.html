@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дежурный: проверьте, пропустит ли</title>
+<meta name="description" content="Впишите команду и посмотрите, пропустит ли её дежурный, спросит человека или остановит."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='11' width='32' height='10' fill='%23fff'/%3E%3Cpath d='M0 21 5 11h6L6 21zm12 0 5-10h6l-5 10zm12 0 5-10h3v10z' fill='%23d3301d'/%3E%3C/svg%3E"><link rel="stylesheet" href="demo.css"></head>
+<body><header><h1>Дежурный</h1><p>Claude Code везёт команду. Дежурный пропускает её, спрашивает человека или останавливает.</p></header>
+<main><section class="road" id="road" data-act="" aria-label="Проверка команды">
+<div class="booth" aria-hidden="true"><i></i></div>
+<form class="truck" id="truck"><label class="box"><span class="vh">Команда для проверки</span><textarea id="cmd" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Впишите команду"></textarea></label>
+<svg class="cab" viewBox="0 0 120 150" aria-hidden="true"><path d="M4 14h62c8 0 12 3 16 10l20 42c6 3 14 7 14 18v46H4z" fill="#f0a80c"/><path d="M42 30h22c5 0 7 2 9 6l14 30H42z" fill="#23323c"/><path d="M42 30h12L42 54z" fill="#5d7482"/><path d="M104 92h12v14h-12z" fill="#fff3c4"/><path d="M0 128h120v10H0z" fill="#2b3137"/><path d="M40 78h16v5H40z" fill="#8f6206"/></svg>
+<svg class="wheels" viewBox="0 0 700 60" preserveAspectRatio="none" aria-hidden="true"></svg><i class="w a"></i><i class="w b"></i><i class="w c"></i><button class="go" id="go">Проверить</button></form>
+<div class="gate" aria-hidden="true"><div class="boom"></div><div class="post"><i class="lamp"></i></div></div></section>
+<div class="desk"><section class="cargo"><h2>Что везёт Claude</h2><ul id="list"></ul></section>
+<section class="verdict" aria-live="polite"><h2 id="word"></h2><p id="why"></p><p id="tip"></p><div id="human" hidden><button id="yes">Пропустить</button><button id="no">Развернуть</button></div><h3>По шагам</h3><ol id="steps"></ol></section>
+<section class="log"><h2>Журнал</h2><ol id="log"></ol></section></div>
+<section class="rules"><h2>Правила этого проекта</h2><div class="fields"><label>Папки и файлы только для чтения<input id="protect" value="исходники, backup" spellcheck="false"></label><label>Адреса, которым можно отправлять данные<input id="hosts" value="bitrix24.ru" spellcheck="false"></label><label>Сколько контактов уже считается базой<input id="people" type="number" min="1" max="99" value="3"></label></div>
+<p>В учебном проекте лежат <code>исходники/клиенты.csv</code> с тремя клиентами, папка <code>работа</code> и файл с паролями <code>.env</code>. Команды здесь не выполняются, работают только правила.</p></section></main>
+<script type="module" src="demo.mjs"></script></body></html>
