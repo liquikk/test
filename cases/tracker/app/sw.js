@@ -1,0 +1,5 @@
+// Работает без интернета: сначала сеть, если её нет, то сохранённая копия
+const V = 'otkliki-1', F = ['./', './index.html', './style.css', './main.mjs', './demo.mjs', '../core/parse.mjs', '../core/plan.mjs', './icon.svg', './manifest.webmanifest', './fonts/geologica-cyrillic.woff2', './fonts/geologica-latin.woff2', './fonts/geologica-rub.woff2'];
+addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F)).then(() => skipWaiting())));
+addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('otkliki-') && x !== V).map(x => caches.delete(x)))).then(() => clients.claim())));
+addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r ?? caches.match('./index.html')))); });

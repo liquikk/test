@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="ad.size" content="width=300,height=600"><title>Подарите полчаса света</title>
+<style>
+@font-face{font-family:H;src:url(h.woff2);font-weight:800}@font-face{font-family:T;src:url(t.woff2);font-weight:500}@font-face{font-family:T;src:url(tb.woff2);font-weight:800}
+*{box-sizing:border-box;margin:0}body{width:300px;height:600px;overflow:hidden;background:#02040f}
+a{position:relative;display:block;width:300px;height:600px;overflow:hidden;color:#fbf6ea;text-decoration:none;font:500 18.5px/1.18 T,sans-serif;font-variant-numeric:lining-nums}a>*{position:absolute}
+img{left:0;top:0;width:300px;height:600px}#on{opacity:var(--l);transition:opacity var(--t,.5s) ease}
+h1{left:20px;top:22px;width:268px;font:800 49px/.93 H,serif;letter-spacing:-.018em;padding-bottom:6px;color:#8391c4}h1.lit{color:transparent;background:radial-gradient(circle at 136px 350px,#fffaf0 0,#ffe7b4 125px,#ffcf7f 228px,#a9b5de 368px);-webkit-background-clip:text;background-clip:text;opacity:var(--l);transition:opacity var(--t,.5s) ease}
+p{left:21px;right:20px;top:176px;transition:opacity .5s;text-shadow:0 0 11px #050b22}.price{top:auto;bottom:84px;left:0;right:0;text-align:center;font:800 19px/1.2 H,serif}
+.b{left:20px;right:20px;bottom:20px;height:52px;border-radius:26px;background:#ffc766;color:#0b1534;font-weight:800;font-size:21px;display:grid;place-items:center}
+button{left:66px;top:286px;width:170px;height:140px;border:0;background:none;cursor:pointer;padding:0;border-radius:50%}button:focus-visible{outline:3px solid #ffc766}
+</style></head><body>
+<a id="ad" href="https://lumeka.example/tihon" target="_blank" rel="noopener"><img src="off.jpg" alt=""><img id="on" src="on.jpg" alt="Ночник-кит среди подарков"><h1>Подарите полчаса света</h1><h1 class="lit" aria-hidden="true">Подарите полчаса света</h1><p id="s">Ночник-кит сам погаснет, когда закончится сказка</p><p class="price">Лумека, 2 490 ₽</p><span class="b">Выбрать кита</span></a>
+<button id="w" type="button" aria-label="Включить кита" style="position:absolute"></button>
+<script>
+// Баннер делает то же, что товар: светит и гаснет сам. Весь показ 24 секунды, дальше ничего не движется
+var r=document.documentElement.style,s=document.getElementById('s'),a=document.getElementById('ad'),T=[],still=matchMedia('(prefers-reduced-motion:reduce)').matches
+function set(l,t,x){r.setProperty('--t',t+'s');r.setProperty('--l',l);if(x&&s.textContent!==x){s.style.opacity=0;setTimeout(function(){s.textContent=x;s.style.opacity=1},still?0:450)}}
+function play(){T.forEach(clearTimeout);T=[];var go=[[0,.34,.35,'Нажали на спинку. Свет неяркий'],[2600,.66,.35,'Ещё раз. Чуть светлее'],[5000,1,.35,'И в полную силу, чтобы читать'],[8200,1,.35,'Ночник-кит сам погаснет, когда закончится сказка'],[13000,.1,10.5,''],[23400,.1,.3,'Спит. Нажмите на кита, чтобы разбудить']];go.forEach(function(g){T.push(setTimeout(function(){set(g[1],g[2],g[3])},g[0]))})}
+if(still)set(1,0);else{set(0,0,'Полистайте потише. Здесь укладывают детей');T.push(setTimeout(play,2200))}
+document.getElementById('w').onclick=function(){still?set(1,0,'Горит полчаса и гаснет сам'):play()}
+// Адрес перехода подставляет рекламная система. Без неё ведёт на сайт из ссылки
+if(window.yandexHTML5BannerApi)a.href=yandexHTML5BannerApi.getClickURLNum(1)
+</script></body></html>
