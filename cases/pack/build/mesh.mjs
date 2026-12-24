@@ -1,0 +1,10 @@
+// Сложенная коробка сеткой для Blender: лицо, изнанка, торцы. node build/mesh.mjs складывание крышка звёзды > box.json (нужен three)
+import { ShapeUtils, Vector2 } from 'three'; import { PANELS, HOLES, SHEET, SIZE, HOLD, fold, place, star } from '../core/box.mjs';
+const [t, open, ang] = [1, 0, 1.95].map((d, i) => +(process.argv[2 + i] ?? d)), M = fold(t, open), B = SIZE.bleed, out = [];
+const onFold = PANELS.filter(p => p.on).map(p => { const [x, y] = p.hinge; return p.dir[0] ? (a, b) => Math.abs(a[0] - x) + Math.abs(b[0] - x) < .1 : (a, b) => Math.abs(a[1] - y) + Math.abs(b[1] - y) < .1; });
+function plate(id, m, P, holes = []) { const cw = q => ShapeUtils.area(q.map(p => new Vector2(p[0], -p[1]))) < 0 ? q : [...q].reverse(), C = [[...cw(P)].reverse(), ...holes.map(cw)], V = C.map(c => c.map(([x, y]) => new Vector2(x, -y))), F = ShapeUtils.triangulateShape(V[0], V.slice(1)), all = C.flat(), uv = ([x, y], inn) => [((inn ? SHEET.w - x : x) + B) / (SHEET.w + 2 * B), 1 - (y + B) / (SHEET.h + 2 * B)];
+  out.push({ id, side: 'out', v: all.map(q => place(m, q)), uv: all.map(q => uv(q)), f: F }, { id, side: 'in', v: all.map(q => place(m, q, -SIZE.board)), uv: all.map(q => uv(q, true)), f: F.map(([a, b, c]) => [a, c, b]) });
+  const v = [], f = []; for (const c of C) c.forEach((a, i) => { const b = c[(i + 1) % c.length]; if (onFold.some(g => g(a, b))) return; const n = v.length; v.push(place(m, a), place(m, b), place(m, b, -SIZE.board), place(m, a, -SIZE.board)); f.push([n, n + 1, n + 2, n + 3]); }); out.push({ id, side: 'edge', v, f }); }
+for (const p of PANELS) plate(p.id, M[p.id], p.poly, p.id === 'front' ? HOLES.map(h => star(h)) : []);
+for (const h of HOLES) { const x = h.at[0] - h.d / 2 * Math.cos(HOLD / 2 * Math.PI / 180), c = Math.cos(ang), s = Math.sin(ang); plate('star', [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x - x * c, 0, x * s, 1], star(h)); }
+const f = M.front, a = PANELS[0].poly[0], b = PANELS[0].poly[2]; process.stdout.write(JSON.stringify({ mid: (a[0] + b[0]) / 2, foot: b[1], depth: SIZE.W, parts: out }));

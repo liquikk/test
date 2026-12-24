@@ -36,5 +36,5 @@
 <script>fetch('tests/report.json').then(r=>r.json()).then(t=>{document.getElementById('sum').textContent=`${t.passed} из ${t.total} проверок проходят. Страница проверена на семи размерах экрана, от 320 пикселей до 1920, ничего не вылезает за край. Вся страница весит 163 КБ вместе со шрифтами.`;document.querySelector('#tests tbody').innerHTML=t.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>
 
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../ads/">Подарите полчаса света</a><p>Рекламный комплект магазина: шесть баннеров, посты с каруселью, живой баннер и презентация для партнёров.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../games/">Обложки для трёх игр</a><p>Иконки и широкие обложки. Вариант выбирается в том размере, в котором его увидит игрок.</p></div><div data-contacts><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
