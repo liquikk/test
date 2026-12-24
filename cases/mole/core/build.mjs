@@ -1,0 +1,9 @@
+// Подбирает уровни: node build.mjs. Берёт только те, где кратчайший путь по карте не работает и надо думать
+import fs from 'node:fs'; import { read } from './rules.mjs'; import { solve, make } from './solver.mjs';
+// Первые два уровня поставлены руками: одна линия, потом две, которым тесно
+const FIRST = [['a....', '..#..', '.#.*.', '..#..', '....a'], ['a.b..', '.....', '.#.#.', '..b..', '....a']];
+const PLAN = [[2, { w: 5, h: 5, lines: 2, gems: 0, rocks: 2 }, 1], [2, { w: 5, h: 6, lines: 3, gems: 1, rocks: 2 }, 2], [4, { w: 6, h: 6, lines: 3, gems: 2, rocks: 3 }, 4], [5, { w: 6, h: 7, lines: 4, gems: 2, rocks: 3 }, 4], [5, { w: 7, h: 7, lines: 4, gems: 3, rocks: 5 }, 6], [4, { w: 7, h: 8, lines: 5, gems: 3, rocks: 5 }, 6]], out = [], only = process.argv[2]; let seed = 1000;
+for (const [n, o, extra] of PLAN) { let got = 0, tries = 0; const t = Date.now(); while (got < n && Date.now() - t < 9000) { tries++; const rows = make(++seed, o); if (!rows) continue; const L = read(rows), ends = Object.values(L.ends); if (ends.some(([a, b]) => Math.abs(a % L.w - b % L.w) + Math.abs(Math.floor(a / L.w) - Math.floor(b / L.w)) < 2)) continue; const r = solve(L, { budget: 250000 }); if (!r?.best || r.best - r.first < extra) continue; out.push({ rows, best: r.best, detour: r.best - r.first, seed }); got++; } console.log(`${o.w}×${o.h}, линий ${o.lines}: ${got} из ${n}, перебрано ${tries}, ${Date.now() - t} мс`); }
+out.sort((a, b) => a.rows.length * a.rows[0].length - b.rows.length * b.rows[0].length || a.detour - b.detour);
+out.unshift(...FIRST.map(rows => ({ rows, best: solve(read(rows)).best })));
+fs.writeFileSync(new URL('levels.mjs', import.meta.url), `// Собрано build.mjs. best: самая короткая сеть, её длину нашёл решатель\nexport const LEVELS = [\n${out.map(l => `  { best: ${l.best}, rows: ${JSON.stringify(l.rows)} }`).join(',\n')}\n];\n`); console.log('всего', out.length);

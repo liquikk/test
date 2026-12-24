@@ -1,0 +1,24 @@
+<div class="flow">
+<section class="step"><h2>Проблема</h2>
+<p>Запись на мастер-класс ведут в переписке. Двое просят последнее место в одну минуту, оба получают «да», и в субботу за столом не хватает стула. Ещё кто-то молча не приходит, хотя желающие были.</p></section>
+<section class="step"><h2>Решение</h2>
+<p>Мини-приложение внутри Telegram. Гость видит стол сверху и садится за свободного кита. Ставить ничего не нужно, имя бот уже знает.</p>
+<ul><li><b>Место держится десять минут.</b> Успел подтвердить, записан. Не успел, кит снова белый.</li>
+<li><b>Очередь двигается сама.</b> Кто-то отказался, и место на полчаса получает первый в очереди. Остальные видят его занятым, чтобы не перехватить.</li>
+<li><b>Напоминаний два.</b> За день и за два часа, каждое один раз. Отменивший запись их не получит.</li>
+<li><b>Отказ в последний день решает человек.</b> Бот передаёт просьбу студии и честно говорит об этом гостю.</li></ul></section>
+<section class="step"><h2>Процесс</h2>
+<h3>400 гостей на 12 мест</h3>
+<p>Четыре сервера работают на одной базе, и на них разом приходят 400 запросов. Чтобы увидеть, от чего спасает блокировка, в копии она снята, и опыт повторён трижды.</p>
+<div class="crowd" id="crowd"></div>
+<ul><li><b>Студия не узнавала о поздней отмене.</b> Гость читал «передали просьбу», а сообщение терялось. Проверка это пропустила: она смотрела только на ответ гостю. Сначала исправлена проверка, потом код.</li>
+<li><b>Чужое место выглядело свободным.</b> Кит, предложенный человеку из очереди, у остальных оставался белым и отказывал при нажатии. Теперь он сразу показан занятым.</li>
+<li><b>Telegram может не ответить.</b> Сообщения сначала ложатся в базу. В проверке Telegram «лежит», 26 сообщений ждут и потом уходят по одному разу, хотя их рассылают два сервера.</li></ul>
+<p>Приложение, сервер и проверки сделаны с Claude Code.</p></section>
+<section class="step" data-state="ok"><h2>Итог</h2><p>20 из 20 проверок. Ещё 17 действий пройдено в браузере на двух телефонах из примера.</p>
+<div class="tw"><table id="tests"><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="why"><p><b>Чего здесь нет.</b> Оплаты: гость платит в студии. Пример на сайте работает в памяти страницы, а сервер проверен с поддельным Telegram. Перед запуском его нужно подключить к настоящему боту, шаги есть в инструкции.</p></div>
+<h3>Файлы</h3><ul class="files"><li><a href="README.md">README.md</a><span>Запуск с настоящим ботом</span></li><li><a href="core/booking.mjs">booking.mjs</a><span>Правила: места, очередь, напоминания</span></li><li><a href="core/telegram.mjs">telegram.mjs</a><span>Проверка подписи Telegram</span></li><li><a href="server/server.mjs">server.mjs</a><span>Сервер и рассылка</span></li><li><a href="app/app.mjs">app.mjs</a><span>Экран записи</span></li><li><a href="tests/booking.test.mjs">booking.test.mjs</a><span>15 проверок правил и подписи</span></li><li><a href="tests/rush.test.mjs">rush.test.mjs</a><span>5 проверок под нагрузкой</span></li></ul></section></div>
+<style>.crowd{display:grid;gap:1.1rem;margin:1.4rem 0 1.8rem}.crowd p{margin:0 0 .5rem;max-width:none}.crowd b{font:700 1.5rem/1 "Sofia Sans Condensed",sans-serif}.crowd div div{display:flex;flex-wrap:wrap;gap:5px}.crowd i{width:15px;height:15px;border-radius:50%;background:#0f7f55}.crowd .x{background:#cc3527;border-radius:3px;transform:rotate(45deg) scale(.82)}</style>
+<script>document.getElementById('crowd').innerHTML=[['С блокировкой записаны 12. Лишних нет.',12],['Без неё, первый запуск: записаны 57 на те же 12 мест.',57],['Второй запуск: 34.',34],['Третий: 36.',36]].map(([t,n])=>`<div><p>${t}</p><div role="img" aria-label="${n} записей, лишних ${n-12}">${Array.from({length:n},(_,i)=>`<i class="${i<12?'':'x'}"></i>`).join('')}</div></div>`).join('');
+fetch('tests/report.json').then(r=>r.json()).then(d=>{document.querySelector('#tests tbody').innerHTML=d.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?'ok':'bad'}">${r.ok?'Прошла':'Нет'}</td></tr>`).join('')})</script>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Запись без накладок: два телефона, одно место</title><meta name="description" content="Мини-приложение для Telegram: запись на занятие. Займите одно место с двух телефонов и посмотрите, что будет."><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../app/fonts.css"><link rel="stylesheet" href="../app/app.css"><link rel="stylesheet" href="demo.css"></head>
+<body><main>
+<section class="intro"><a class="up" href="../">К описанию кейса</a><h1>Остался один белый кит. Займите его с двух телефонов</h1>
+<ol id="todo"><li data-t="race"><b>Нажмите на кита на обоих экранах.</b> Второй гость сразу увидит, что опоздал.</li><li data-t="expire"><b>Не подтверждайте и прибавьте 10 минут.</b> Кит снова станет свободным.</li><li data-t="offer"><b>Встаньте в очередь и снимите гостя.</b> Место на полчаса получит первый в очереди.</li><li data-t="late"><b>Отмените запись в последний день.</b> Бот не решает сам, а зовёт студию.</li></ol>
+<div class="time"><p>Время в примере: <b id="now"></b></p><div><button type="button" data-add="10">+10 минут</button><button type="button" data-add="30">+30 минут</button><button type="button" data-to="23">За 23 часа до занятия</button><button type="button" data-to="1.5">За полтора часа</button><button type="button" id="reset">Начать заново</button></div></div></section>
+<div class="phones"><section class="phone" data-u="rita" aria-label="Телефон Риты"></section><section class="phone" data-u="kostya" aria-label="Телефон Кости"></section></div>
+<section class="studio"><h2>Что видит студия</h2><label>Занятие <select id="pick"></select></label><ol id="people"></ol><p id="queue"></p><h3>Сообщения в чат студии</h3><ul id="log"></ul></section>
+</main><script type="module" src="demo.mjs"></script></body></html>

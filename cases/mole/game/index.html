@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Метро крота: головоломка</title><meta name="description" content="Соедините станции туннелями, соберите кристаллы и не пересеките линии. 24 уровня и бесконечные случайные.">
+<meta name="theme-color" content="#1a0b33"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/fonts.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<main class="game">
+<header><h1><img src="../../games/img/mole-title.svg" alt="Метро крота" width="470" height="330"></h1><a href="../">Как сделано</a></header>
+<section class="play" aria-label="Поле"><div class="top"><p id="lv"></p><p id="len"></p><p id="gem"></p></div><canvas id="c" tabindex="0" role="application" aria-label="Поле. Стрелки двигают крота, пробел берёт станцию"></canvas>
+<p class="tip" id="tip" role="status"></p><div class="bt"><button id="undo" type="button">Назад</button><button id="re" type="button">Заново</button><button id="hint" type="button">Подсказка</button><button id="snd" type="button" aria-pressed="true">Звук</button></div></section>
+<section class="map"><h2>Уровни</h2><ol id="ls"></ol><button id="rnd" type="button">Случайный уровень</button></section>
+</main>
+<dialog id="win" aria-labelledby="wt"><div class="stars" id="st" aria-hidden="true"></div><h2 id="wt"></h2><p id="wp"></p><div class="bt"><button id="again" type="button">Ещё раз</button><button id="nx" type="button" class="go">Дальше</button></div></dialog>
+<script type="module" src="game.mjs"></script></body></html>

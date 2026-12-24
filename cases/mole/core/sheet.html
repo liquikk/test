@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Решённые уровни</title><style>body{margin:0;background:#1a0b33;padding:36px;width:1728px;display:grid;grid-template-columns:repeat(5,1fr);gap:28px;align-items:center}canvas{width:100%;border-radius:16px;display:block}</style><script type="module">
+// Лист уровней для страницы кейса: рисует игра, решает решатель
+import { read } from './rules.mjs'; import { solve } from './solver.mjs'; import { LEVELS } from './levels.mjs'; import { paint, soil } from '../game/draw.mjs';
+for (const i of [7, 10, 12, 15, 19]) { const L = read(LEVELS[i].rows), s = 324 / L.w, dpr = 2, c = document.createElement('canvas'); c.width = L.w * s * dpr; c.height = L.h * s * dpr; document.body.append(c); paint(c.getContext('2d'), { L, S: { paths: solve(L).paths }, s, dpr, back: soil(L, s, dpr), t: 0, head: { x: 0, y: 0, a: 0 }, active: null, ghost: null, win: { t: 1500 }, bits: [], cursor: null }); } document.body.dataset.ok = 1;
+</script>

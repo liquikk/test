@@ -24,7 +24,7 @@ ready.forEach((c, i) => {
 <main id="main"><header class="top"><div><h1>${c.title}</h1><p class="lead">${c.lead}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div>${facts ? `<dl class="facts">${facts}</dl>` : ''}</header>
 ${body}
 </main>
-<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../${n.slug}/">${n.title}</a><p>${n.short}</p></div><div data-contacts><h2>Связаться</h2></div></footer>
+<footer class="end"><div><h2>Следующая работа</h2><a class="next" href="../${n.slug}/">${n.title}</a><p>${n.short}</p></div><div data-contacts${c.about ? ` data-about="${esc(c.about)}"` : ''}><h2>Связаться</h2></div></footer>
 <script src="../../config.js"></script><script src="../../assets/site.js"></script></body></html>
 `);
 });
